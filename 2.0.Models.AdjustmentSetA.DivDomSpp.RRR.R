@@ -164,7 +164,7 @@ resist_modr <- brm(LRR.resistance ~
                                  Sprayed=="Yes"),
                    family="student", # Changed per reviewer 2
                    warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                   control = list(adapt_delta = 0.999))
+                   control = list(adapt_delta = 0.999, max_treedepth = 12))
 
 mcmc_plot(resist_modr)
 pp_check(resist_modr) + xlim(-8, 5)

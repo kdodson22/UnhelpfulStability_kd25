@@ -429,7 +429,7 @@ pp8 <- pp_check(nat_resilience24_modr_B)  + theme_light() + pp_theme
 pp9 <- pp_check(nat_recovermodr) + theme_light() + pp_theme
 pp10 <- pp_check(nat_recovermodr_B)  + theme_light() + pp_theme
 
-pp11 <- pp_check(resist_modr) + theme_light() + pp_theme
+pp11 <- pp_check(resist_modr) + xlim(-8, 5) + theme_light() + pp_theme
 pp12 <- pp_check(resil_modr) + theme_light() + pp_theme
 pp13 <- pp_check(resil_modr_B)  + theme_light() + pp_theme
 pp14 <- pp_check(recov_modr) + theme_light() + pp_theme

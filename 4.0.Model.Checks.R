@@ -128,16 +128,20 @@ p_direction(inv_recovermodr)
 p_direction(inv_resilience24_modr)
 p_direction(inv_resistmodr)
 p_direction(inv_resilience24_modr_B)
+p_direction(inv_recovermodr_B)
 
 p_direction(nat_recovermodr)
+p_direction(nat_resilience24_modr)
+p_direction(nat_resistmodr)
 p_direction(nat_resilience24_modr_B)
-p_direction(nat_resistmodr_B)
-p_direction(nat_resilience24_modr_B)
+p_direction(nat_recovermodr_B)
+
 
 p_direction(recov_modr)
 p_direction(resil_modr)
 p_direction(resist_modr)
 p_direction(resil_modr_B)
+p_direction(recov_modr_B)
 
 
 # Calculate exact percent change for each coefficient using the medians from Figure 3
