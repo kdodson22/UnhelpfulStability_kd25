@@ -16,6 +16,7 @@ library(tidyr)
 library(tidybayes)
 library(marginaleffects)
 library(ggplot2)
+library(ggtext)
 
 ## Plotting mediated effects: #####
 # apath - The apaths are on a different link function scale than the main model, unfortunately.

@@ -43,13 +43,13 @@ lossesmod_inv <- brm(loss_invasive|trials(pre_invrichness) ~
                      scale(pre_natrichness) +
                      scale(CHJU) +
                      scale(BRTE) +
-                     scale(N_ug.g.instant_2022Spring) +
+                     # scale(N_ug.g.instant_2022Spring) +
                      scale(Heatload) +
                        scale(slm.brte) +
                        scale(slm.chju) +
                      scale(slmr.nat) +
                      scale(slmr.inv) +
-                     scale(slm.N.s22) +
+                     # scale(slm.N.s22) +
                      (1 | Site), 
                    family="binomial",
                    data = subset(turnover_df_wide,
@@ -68,13 +68,13 @@ lossesmod_native <- brm(loss_notinvasive|trials(pre_natrichness) ~
                      scale(pre_natrichness) +
                      scale(CHJU) +
                      scale(BRTE) +
-                     scale(N_ug.g.instant_2022Spring) +
+                     # scale(N_ug.g.instant_2022Spring) +
                     scale(slm.brte) +
                       scale(slm.chju) +
                      scale(Heatload) +
                      scale(slmr.nat) +
                      scale(slmr.inv) +
-                     scale(slm.N.s22) +
+                     # scale(slm.N.s22) +
                      (1 | Site), 
                    family="binomial",
                    data = subset(turnover_df_wide,
@@ -92,19 +92,18 @@ my_labels <- c("Intercept", "Pre-treatment\ninvasive richness",
                "Pre-treatment\nnative richness", 
                "Pre-treatment\nC.juncea cover",
                "Pre-treatment\nB.tectorum cover",
-               "Post-treatment PAN",
+               # "Post-treatment PAN",
                "Site-mean B. tectorum",
                "Site-mean C. juncea",
                "Heat load",
                "Site-mean Invasive richness",
                "Site-mean Native richness",
-               "Site-mean PAN",
                "Std. deviation\nfor site-level varying intercept")
 
 
 
 turnover_plot_a <- mcmc_plot(lossesmod_inv) + 
-  xlab("Effect on probability of invasive species loss\nfollowing disturbance")+ 
+  xlab("Effect on probability of invasive species loss\nfollowing disturbance") + 
   scale_y_discrete(labels = rev(my_labels), limits = rev)
 
 turnover_plot_a
