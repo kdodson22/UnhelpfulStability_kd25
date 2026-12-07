@@ -162,9 +162,9 @@ supfig14 <- effects %>%
   scale_color_manual(
     name = "Effect type",
     values = c("#d4430f","#2c6cbf", "#492e63"),
-    labels = c("Direct effect of species richness",
-               "Indirect effect via functional richness",
-               "Total effect of richness" )) +
+    labels = c("Remaining direct effect of\nspecies richness",
+               "Indirect effect via\nfunctional richness",
+               "Dominance-independent effect of\nrichness from main text")) +
   theme_bw() +
   theme(
     legend.title = element_blank(),

@@ -43,13 +43,11 @@ lossesmod_inv <- brm(loss_invasive|trials(pre_invrichness) ~
                      scale(pre_natrichness) +
                      scale(CHJU) +
                      scale(BRTE) +
-                     # scale(N_ug.g.instant_2022Spring) +
                      scale(Heatload) +
                        scale(slm.brte) +
                        scale(slm.chju) +
                      scale(slmr.nat) +
                      scale(slmr.inv) +
-                     # scale(slm.N.s22) +
                      (1 | Site), 
                    family="binomial",
                    data = subset(turnover_df_wide,
@@ -68,13 +66,11 @@ lossesmod_native <- brm(loss_notinvasive|trials(pre_natrichness) ~
                      scale(pre_natrichness) +
                      scale(CHJU) +
                      scale(BRTE) +
-                     # scale(N_ug.g.instant_2022Spring) +
                     scale(slm.brte) +
-                      scale(slm.chju) +
+                    scale(slm.chju) +
                      scale(Heatload) +
                      scale(slmr.nat) +
                      scale(slmr.inv) +
-                     # scale(slm.N.s22) +
                      (1 | Site), 
                    family="binomial",
                    data = subset(turnover_df_wide,
@@ -92,7 +88,6 @@ my_labels <- c("Intercept", "Pre-treatment\ninvasive richness",
                "Pre-treatment\nnative richness", 
                "Pre-treatment\nC.juncea cover",
                "Pre-treatment\nB.tectorum cover",
-               # "Post-treatment PAN",
                "Site-mean B. tectorum",
                "Site-mean C. juncea",
                "Heat load",
