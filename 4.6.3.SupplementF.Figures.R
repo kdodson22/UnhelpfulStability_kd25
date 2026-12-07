@@ -376,3 +376,18 @@ supfig15 <- plot_grid(supfig15a, supfig15b,
 ggsave(plot = supfig15,
        file = "figures/supfig15.png",
        width = 9.5, height = 9, unit = c("in"), dpi = 400)
+
+
+## SupFig X Relative cover of restoration plantings #####
+## relative cover of invasive, native, "our" native and bareground in plots
+
+plantcov_long <- read.csv("data/plantcov_long.csv") %>% 
+  filter(Site <= 10 & Year <= 2024) 
+  # interest 
+
+
+
+
+
+
+
