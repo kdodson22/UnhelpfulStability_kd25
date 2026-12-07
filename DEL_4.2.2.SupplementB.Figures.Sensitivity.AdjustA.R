@@ -1,8 +1,8 @@
 ## Resistance and resilience to restoration: Plant diversity and soil resources promote the post-disturbance stability of invaded communities #####
 
-## 4.2.2 Supplement B Figures:
+## 4.2.3.SupplementB.Figures.Sensitivity.AdjustA:
 
-## Purpose:  This script generates Supplementary Figure 4 & 5: Estimated effect of diversity, dominance, and soil nitrogen and water content on system stability. 
+## Purpose:  This script generates Supplementary Figure 5 & 6: Coefficient plot for the robustness checks for estimates of species richness and dominant species (Adjustment Set A), while controlling for additional possible confounders: pre-treatment soil nitrogen, water content, and other dominant species; Treatment effect on soil water content 
 #####
 
 ## Author: K. Dodson 

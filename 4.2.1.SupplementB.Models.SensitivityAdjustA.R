@@ -1,6 +1,6 @@
 ## Resistance and resilience to restoration: Plant diversity and soil resources promote the post-disturbance stability of invaded communities #####
 
-## 4.2.1. Supplement B Models for sensitivity checks:
+## 4.2.1.Supplement B Models Sensitivity AdjustA:
 
 ## Purpose: This script presents robustness checks for estimates of species richness and dominant species (Adjustment Set A), while controlling for additional possible confounders:
 ## Pre-treatment soil nitrogen, water content, and other dominant species #####
@@ -42,7 +42,7 @@ inv_resistmodr_wat <- brm(LRR.resistance ~
                       warmup = 1000, iter = 2000, chains = 4, seed = 123,
                       control = list(adapt_delta = 0.999, max_treedepth = 12))
 
-mcmc_plot(inv_resistmodr_wat)
+# mcmc_plot(inv_resistmodr_wat)
 
 #RESILIENCE (2024)  based on invasive cover
 inv_resilience24_modr_wat <- brm(LRR.resilience24 ~ 
@@ -68,7 +68,7 @@ inv_resilience24_modr_wat <- brm(LRR.resilience24 ~
                              control = list(adapt_delta = 0.999))
 
 
-mcmc_plot(inv_resilience24_modr_wat)
+# mcmc_plot(inv_resilience24_modr_wat)
 
 #RECOVERY based on invasive cover
 inv_recovermodr_wat <- brm(LRR.recovery ~ 
@@ -92,7 +92,7 @@ inv_recovermodr_wat <- brm(LRR.recovery ~
                        warmup = 1000, iter = 2000, chains = 4, seed = 123,
                        control = list(adapt_delta = 0.999))
 
-mcmc_plot(inv_recovermodr_wat)
+# mcmc_plot(inv_recovermodr_wat)
 
 ## MODELS - Native Cover #####
 # RESISTANCE based on native cover
@@ -117,7 +117,7 @@ nat_resistmodr_wat <- brm(LRR.resistance ~
                       warmup = 1000, iter = 2000, chains = 4, seed = 123,
                       control = list(adapt_delta = 0.999, max_treedepth = 12))
 
-mcmc_plot(nat_resistmodr_wat)
+# mcmc_plot(nat_resistmodr_wat)
 
 #RESILIENCE (2024)  based on native cover
 nat_resilience24_modr_wat <- brm(LRR.resilience24 ~ 
@@ -132,8 +132,8 @@ nat_resilience24_modr_wat <- brm(LRR.resilience24 ~
                                scale(Heatload) +
                                scale(LRR.resistance) +
                                  scale(N_ug.g.instant_2021Fall) +
-                                 scale(watercontent_g.g.instant_2021Fall) +
-                                 scale(slm.wc.f21) +
+                                 scale(watercontent_g.g.instant_2022Spring) + 
+                                 scale(slm.wc.s22) +
                                  scale(EPBR3) + 
                                  scale(BRAR5)+
                                (1 | Site), 
@@ -143,7 +143,7 @@ nat_resilience24_modr_wat <- brm(LRR.resilience24 ~
                              control = list(adapt_delta = 0.999, 
                                             max_treedepth = 12))
 
-mcmc_plot(nat_resilience24_modr_wat)
+# mcmc_plot(nat_resilience24_modr_wat)
 
 #RECOVERY based on native cover
 nat_recovermodr_wat <- brm(LRR.recovery ~ 
@@ -157,8 +157,8 @@ nat_recovermodr_wat <- brm(LRR.recovery ~
                          scale(slmr.nat) +
                          scale(Heatload) +
                            scale(N_ug.g.instant_2021Fall) +
-                           scale(watercontent_g.g.instant_2021Fall) + 
-                           scale(slm.wc.f21) +
+                           scale(watercontent_g.g.instant_2022Spring) + 
+                           scale(slm.wc.s22) +
                            scale(EPBR3) + 
                            scale(BRAR5)+
                          (1 | Site), 
@@ -168,7 +168,7 @@ nat_recovermodr_wat <- brm(LRR.recovery ~
                        control = list(adapt_delta = 0.999, 
                                       max_treedepth = 13))
 
-mcmc_plot(nat_recovermodr_wat)
+# mcmc_plot(nat_recovermodr_wat)
 
 #
 ## MODELS - Composition #####
@@ -184,17 +184,17 @@ resist_modr_wat <- brm(LRR.resistance ~
                      scale(slmr.nat) +
                      scale(Heatload) +
                     scale(N_ug.g.instant_2021Fall) +
-                    scale(watercontent_g.g.instant_2021Fall) +  
-                    scale(slm.wc.f21) +
+                      scale(watercontent_g.g.instant_2021Fall) + 
+                      scale(slm.wc.s22) +
                     scale(EPBR3) + 
                     scale(BRAR5)+
                      (1 | Site),
                    data = subset(RRR_df,
                                  Sprayed=="Yes"),
                    warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                   control = list(adapt_delta = 0.999))
+                   control = list(adapt_delta = 0.999, max_treedepth = 12))
 
-mcmc_plot(resist_modr_wat)
+# mcmc_plot(resist_modr_wat)
 
 #RESILIENCE based on composition
 resil_modr_wat <- brm(LRR.resilience ~
@@ -209,8 +209,8 @@ resil_modr_wat <- brm(LRR.resilience ~
                     scale(Heatload) +
                     scale(LRR.resistance) +
                       scale(N_ug.g.instant_2021Fall) +
-                      scale(watercontent_g.g.instant_2021Fall) +  
-                      scale(slm.wc.f21) +
+                      scale(watercontent_g.g.instant_2022Spring) + 
+                      scale(slm.wc.s22) +
                       scale(EPBR3) + 
                       scale(BRAR5)+
                     (1 | Site),
@@ -219,7 +219,7 @@ resil_modr_wat <- brm(LRR.resilience ~
                   warmup = 1000, iter = 2000, chains = 4, seed = 123,
                   control = list(adapt_delta = 0.999, max_treedepth = 12))
 
-mcmc_plot(resil_modr_wat)
+# mcmc_plot(resil_modr_wat)
 
 #RECOVERY based on composition
 recov_modr_wat <- brm(LRR.recovery ~ 
@@ -233,17 +233,17 @@ recov_modr_wat <- brm(LRR.recovery ~
                     scale(slmr.nat) +
                     scale(Heatload) +
                     scale(N_ug.g.instant_2021Fall) +
-                    scale(watercontent_g.g.instant_2021Fall) +
-                    scale(slm.wc.f21) +
+                      scale(watercontent_g.g.instant_2022Spring) + 
+                      scale(slm.wc.s22) +
                     scale(EPBR3) + 
                     scale(BRAR5)+
                     (1 | Site), 
                   data = subset(RRR_df,
                                 Sprayed=="Yes"),
                   warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                  control = list(adapt_delta = 0.999, max_treedepth = 12))
+                  control = list(adapt_delta = 0.999, max_treedepth = 15))
 
-mcmc_plot(recov_modr_wat)
+# mcmc_plot(recov_modr_wat)
 
 ## Save ####
 

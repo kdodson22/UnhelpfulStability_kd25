@@ -193,7 +193,7 @@ nitrogen_pplot <-
 figure1bc <- plot_grid(dominance_pplot, nitrogen_pplot,
                        ncol=1, align = "hv")
 
-ggsave(figure1bc, file = "figures/figureSupplementary1.png",
+ggsave(figure1bc, file = "figures/supfig1bc.png",
        width = 3.75, height = 7, units = c("in"), dpi = 400)
 
 ## SupFig 2. B. tectorum and C. juncea relative cover pre- and post-treatment.  #####

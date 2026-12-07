@@ -313,7 +313,7 @@ figure3A <- ggplot(posteriors, aes(y =.variable,
 
 figure3A
 
-ggsave(plot = figure3A,
-       file = "figures/Figure3A.png",
-       width = 7.5, height = 4.5, unit = c("in"), dpi = 400)
+# ggsave(plot = figure3A,
+#        file = "figures/Figure3A.png",
+#        width = 7.5, height = 4.5, unit = c("in"), dpi = 400)
 

@@ -2,7 +2,10 @@
 
 ## 4.6.3 Supplement F Figures:
 
-## Purpose: This script creates supplemental figure 15: Estimated effect of diversity, dominance, and soil nitrogen on system stability when restoration-associated native plantings are included in measured of post-treatment native cover and composition, and supplemental figure 16:  
+## Purpose: This script creates:
+# Supplemental figure 16: Estimated effect of diversity, dominance, and soil nitrogen on system stability when restoration-associated native plantings are included in measured of post-treatment native cover and composition;
+# Supplemental figure 17:  Absolute cover of invasive and native species and restoration plantings in years pre- and post-treatment; and
+# Supplemental figure 18: Interannual compositional change of sprayed and control plots. 
 
 ## Author: KED
 ## Updated: 11/11/2026
@@ -18,109 +21,325 @@ library(modelr)
 library(tidybayes)
 library(ggtext)
 
-# source(here("4.2.3.SupplementB.Models.R"))
+source(here("4.6.1.SupplementF.Data.R"))
 
-## SupFig x.  Estimated effect of diversity, dominance, and soil nitrogen on native cover and compositional stability when native plantings are included. ####
+## SupFig 16.  Estimated effect of diversity, dominance, and soil nitrogen on native cover and compositional stability when native plantings are included. ####
+## Bring in Models
+model_folder <- "data/outputs"
+# Original models:
+mlist <- list.files(model_folder, pattern = "\\modr.RDS", full.names = T)
+models <- setNames(lapply(mlist, readRDS), tools::file_path_sans_ext(basename(mlist)))
+for (name in names(models)) {
+  assign(name, models[[name]], envir = .GlobalEnv)
+}
+mlist <- list.files(model_folder, pattern = "\\modr_B.RDS", full.names = T)
+models_B <- setNames(lapply(mlist, readRDS), tools::file_path_sans_ext(basename(mlist)))
+for (name in names(models_B)) {
+  assign(name, models_B[[name]], envir = .GlobalEnv)
+}
 
-## Native Cover
-#original models 
-nat_resistmodr <- readRDS("data/outputs/nat_resistmodr.RDS")
-nat_resilience24_modr <- readRDS("data/outputs/nat_resilience24_modr.RDS")
-nat_recovermodr <- readRDS("data/outputs/nat_recovermodr.RDS")
+# Extra Cover models:
+mlist <- list.files(model_folder, pattern = "\\modr_extracover.RDS", full.names = T)
+models_extra <- setNames(lapply(mlist, readRDS), tools::file_path_sans_ext(basename(mlist)))
+for (name in names(models_extra)) {
+  assign(name, models_extra[[name]], envir = .GlobalEnv)
+}
+mlist <- list.files(model_folder, pattern = "\\modr_extracover_B.RDS", full.names = T)
+models_extra_B <- setNames(lapply(mlist, readRDS), tools::file_path_sans_ext(basename(mlist)))
+for (name in names(models_extra_B)) {
+  assign(name, models_extra_B[[name]], envir = .GlobalEnv)
+}
 
-#Resistance 
-##excluded plantings 
+## Estimates 
+#Resistance  
+#Plantings 
 ints.nat.resist <- nat_resistmodr %>%
   gather_draws(b_scalepre_invrichness,
                b_scalepre_natrichness,
                b_scaleCHJU,
                b_scaleBRTE,
-               b_scaleN_ug.g.instant_2021Fall) %>%
+  ) %>%
   median_qi(.width=c(0.9)) %>%
   mutate(response = "Native Cover",
+         adjustment = "Plant Composition Hypotheses",
          plantings = "Plantings excluded",
          nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
                           ifelse(.lower<0 & .upper<0,
                                  "nonzero", "contains.zero")))
-##included plantings
-intsextra.nat.resist <- nat_resistmodr_extracover %>%
+
+ints.comp.resist <- resist_modr %>%
   gather_draws(b_scalepre_invrichness,
                b_scalepre_natrichness,
                b_scaleCHJU,
                b_scaleBRTE,
-               b_scaleN_ug.g.instant_2021Fall) %>%
+  ) %>%
   median_qi(.width=c(0.9)) %>%
-  mutate(response = "Native Cover (ext)",
+  mutate(response = "Composition",
+         adjustment = "Plant Composition Hypotheses",
+         plantings = "Plantings excluded",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+
+## Plantings Included
+ints.nat.resist.extra <- nat_resistmodr_extracover %>%
+  gather_draws(b_scalepre_invrichness,
+               b_scalepre_natrichness,
+               b_scaleCHJU,
+               b_scaleBRTE,
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Native Cover",
+         adjustment = "Plant Composition Hypotheses",
          plantings = "Plantings included",
          nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
                           ifelse(.lower<0 & .upper<0,
                                  "nonzero", "contains.zero")))
 
-n.resist.posteriors <- rbind(ints.nat.resist, intsextra.nat.resist)
+ints.comp.resist.extra <- resist_modr_extracover %>%
+  gather_draws(b_scalepre_invrichness,
+               b_scalepre_natrichness,
+               b_scaleCHJU,
+               b_scaleBRTE,
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Composition",
+         adjustment = "Plant Composition Hypotheses",
+         plantings = "Plantings included",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
 
-#Resilience
-##excluded plantings
+# 
+#Resilience 
+#Plantings excluded
 ints.nat.resil <- nat_resilience24_modr %>%
   gather_draws(b_scalepre_invrichness,
                b_scalepre_natrichness,
                b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
+               b_scaleBRTE
+  ) %>%
   median_qi(.width=c(0.9)) %>%
   mutate(response = "Native Cover",
+         adjustment = "Plant Composition Hypotheses",
          plantings = "Plantings excluded",
          nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
                           ifelse(.lower<0 & .upper<0,
                                  "nonzero", "contains.zero")))
 
-##included plantings
-intsextra.nat.resil <- nat_resilience24_modr_extracover %>%
+ints.nat.resil.B <- nat_resilience24_modr_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Native Cover",
+         adjustment = "Resource\nHypothesis",
+         plantings = "Plantings excluded",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+ints.comp.resil <- resil_modr %>%
   gather_draws(b_scalepre_invrichness,
                b_scalepre_natrichness,
                b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
+               b_scaleBRTE
+  ) %>%
   median_qi(.width=c(0.9)) %>%
-  mutate(response = "Native Cover (ext)",
+  mutate(response = "Composition",
+         adjustment="Plant Composition Hypotheses",
+         plantings = "Plantings excluded",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+ints.comp.resil.B <- resil_modr_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Composition",
+         adjustment="Resource\nHypothesis",
+         plantings = "Plantings excluded",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+#Plantings included
+ints.nat.resil.extra <- nat_resilience24_modr_extracover %>%
+  gather_draws(b_scalepre_invrichness,
+               b_scalepre_natrichness,
+               b_scaleCHJU,
+               b_scaleBRTE
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Native Cover",
+         adjustment = "Plant Composition Hypotheses",
          plantings = "Plantings included",
          nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
                           ifelse(.lower<0 & .upper<0,
                                  "nonzero", "contains.zero")))
 
-n.resil.posteriors <- rbind(ints.nat.resil, intsextra.nat.resil)
+ints.nat.resil.extra.B <- nat_resilience24_modr_extracover_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Native Cover",
+         adjustment = "Resource\nHypothesis",
+         plantings = "Plantings included",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+ints.comp.resil.extra <- resil_modr_extracover %>%
+  gather_draws(b_scalepre_invrichness,
+               b_scalepre_natrichness,
+               b_scaleCHJU,
+               b_scaleBRTE
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Composition",
+         adjustment="Plant Composition Hypotheses",
+         plantings = "Plantings included",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+ints.comp.resil.extra.B <- resil_modr_extracover_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Composition",
+         adjustment="Resource\nHypothesis",
+         plantings = "Plantings included",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
 
 
-#Recovery
-##excluded plantings
+#Recovery 
+#Plantings excluded
 ints.nat.reco <- nat_recovermodr %>%
   gather_draws(b_scalepre_invrichness,
                b_scalepre_natrichness,
                b_scaleCHJU,
                b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
+  ) %>%
   median_qi(.width=c(0.9)) %>%
   mutate(response = "Native Cover",
+         adjustment="Plant Composition Hypotheses",
          plantings = "Plantings excluded",
          nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
                           ifelse(.lower<0 & .upper<0,
                                  "nonzero", "contains.zero")))
 
-##included plantings
-intsextra.nat.reco <- nat_recovermodr_extracover %>%
+ints.nat.reco.B <- nat_recovermodr_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Native Cover",
+         adjustment="Resource\nHypothesis",
+         plantings = "Plantings excluded",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+ints.comp.reco <- recov_modr %>%
   gather_draws(b_scalepre_invrichness,
                b_scalepre_natrichness,
                b_scaleCHJU,
                b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
+  ) %>%
   median_qi(.width=c(0.9)) %>%
-  mutate(response = "Native Cover (ext)",
+  mutate(response = "Composition",
+         adjustment="Plant Composition Hypotheses",
+         plantings = "Plantings excluded",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+ints.comp.reco.B <- recov_modr_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Composition",
+         adjustment="Resource\nHypothesis",
+         plantings = "Plantings excluded",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+#Plantings included
+ints.nat.reco.extra <- nat_recovermodr_extracover %>%
+  gather_draws(b_scalepre_invrichness,
+               b_scalepre_natrichness,
+               b_scaleCHJU,
+               b_scaleBRTE,
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Native Cover",
+         adjustment="Plant Composition Hypotheses",
          plantings = "Plantings included",
          nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
                           ifelse(.lower<0 & .upper<0,
                                  "nonzero", "contains.zero")))
 
-n.reco.posteriors <- rbind(ints.nat.reco, intsextra.nat.reco)
+ints.nat.reco.extra.B <- nat_recovermodr_extracover_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Native Cover",
+         adjustment="Resource\nHypothesis",
+         plantings = "Plantings included",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
 
+ints.comp.reco.extra <- recov_modr_extracover %>%
+  gather_draws(b_scalepre_invrichness,
+               b_scalepre_natrichness,
+               b_scaleCHJU,
+               b_scaleBRTE,
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Composition",
+         adjustment="Plant Composition Hypotheses",
+         plantings = "Plantings included",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+ints.comp.reco.extra.B <- recov_modr_extracover_B %>%
+  gather_draws(b_scaleN_ug.g.instant_2022Spring
+  ) %>%
+  median_qi(.width=c(0.9)) %>%
+  mutate(response = "Composition",
+         adjustment="Resource\nHypothesis",
+         plantings = "Plantings included",
+         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
+                          ifelse(.lower<0 & .upper<0,
+                                 "nonzero", "contains.zero")))
+
+
+
+
+#
+
+n.resist.posteriors <- rbind(ints.nat.resist, ints.nat.resist.extra)
+c.resist.posteriors <- rbind(ints.comp.resist,ints.comp.resist.extra)
+
+n.resil.posteriors <- rbind(ints.nat.resil, ints.nat.resil.B, 
+                          ints.nat.resil.extra, ints.nat.resil.extra.B)
+
+c.resil.posteriors <- rbind(ints.comp.resil, ints.comp.resil.B,
+                          ints.comp.resil.extra, ints.comp.resil.extra.B)
+#
+n.reco.posteriors <- rbind(ints.nat.reco, ints.nat.reco.B,
+                         ints.nat.reco.extra, ints.nat.reco.extra.B) 
+c.reco.posteriors <- rbind(ints.comp.reco, ints.comp.reco.B,
+                           ints.comp.reco.extra, ints.comp.reco.extra.B) 
+
+
+## Plotting 
 #add metric, 
 n.resist.posteriors$Metric <- "Resistance"
 n.resil.posteriors$Metric <- "Resilience"
@@ -130,12 +349,11 @@ n.posteriors <- rbind(n.resist.posteriors, n.resil.posteriors, n.reco.posteriors
 #rename variables
 n.posteriors <- n.posteriors %>%
   mutate(.variable = recode(.variable, 
-                            b_scalepre_invrichness = "Pre-treatment Invasive Richness",
-                            b_scalepre_natrichness = "Pre-treatment Native Richness",
-                            b_scaleCHJU = "Pre-treatment C. juncea Cover",
-                            b_scaleBRTE = "Pre-treatment B. tectorum Cover",
-                            b_scaleN_ug.g.instant_2021Fall = "Pre-treatment PAN",
-                            b_scaleN_ug.g.instant_2022Spring = "Post-treatment PAN"
+                            b_scalepre_invrichness = "Pre-treatment<br>Invasive Richness",
+                            b_scalepre_natrichness = "Pre-treatment<br>Native Richness",
+                            b_scaleCHJU = "Pre-treatment<br>*C. juncea* Cover",
+                            b_scaleBRTE = "Pre-treatment<br>*B. tectorum* Cover",
+                            b_scaleN_ug.g.instant_2022Spring = "Post-treatment<br>PAN"
   ))
 
 #make fix ordering of factors
@@ -147,11 +365,11 @@ n.posteriors$Metric <- factor(n.posteriors$Metric,
                                        "Resilience",
                                        "Recovery"))
 n.posteriors$.variable <- factor(n.posteriors$.variable,
-                               levels = c("Post-treatment PAN", "Pre-treatment PAN",
-                                          "Pre-treatment C. juncea Cover", "Pre-treatment B. tectorum Cover",
-                                          "Pre-treatment Native Richness", "Pre-treatment Invasive Richness"))
+                               levels = c("Post-treatment<br>PAN",
+                                          "Pre-treatment<br>*C. juncea* Cover", "Pre-treatment<br>*B. tectorum* Cover",
+                                          "Pre-treatment<br>Native Richness", "Pre-treatment<br>Invasive Richness"))
 
-supfig15a <- ggplot(n.posteriors, aes(y =.variable,
+supfig16a <- ggplot(n.posteriors, aes(y =.variable,
                                    color=plantings,
                                    alpha = nonzero,
                                    shape=plantings)) +
@@ -177,122 +395,20 @@ supfig15a <- ggplot(n.posteriors, aes(y =.variable,
   
   ylab("") +
   xlab("Estimated effect on response") + 
-  scale_y_discrete(labels = c("Post-treatment<br>PAN   ", 
-                              "Pre-treatment<br>PAN  ",
-                              "Pre-treatment <br> *C. juncea* Cover", 
-                              "Pre-treatment <br> *B. tectorum* Cover",
-                              "Pre-treatment <br> Native Richness", 
-                              "Pre-treatment <br> Invasive Richness")) +
-  theme_bw() + facet_wrap(~Metric, scales="free_x") + 
+  theme_bw() + 
+  facet_grid(adjustment~Metric, scales=c("free"), space="free_y") + 
   theme(legend.title = element_blank(),
         axis.title.x = element_text(size = 14),
         axis.text.y = element_markdown(size = 14),
         axis.text.x = element_text(size = 10.5),
         legend.text = element_text(size = 14),
-        strip.text = element_text(size = 14), 
+        strip.text.x = element_text(size = 14), 
+        strip.text.y = element_blank(),
         legend.position = "inside",
         legend.justification.inside = c(0.025,0.025)) 
 #
 
 
-
-
-## Composition
-#original models
-resist_modr <- readRDS("data/outputs/resist_modr.RDS")
-resil_modr<- readRDS("data/outputs/resil_modr.RDS")
-recov_modr<- readRDS("data/outputs/recov_modr.RDS")
-
-#Resistance
-##plantings excluded
-ints.comp.resist <- resist_modr %>%
-  gather_draws(b_scalepre_invrichness,
-               b_scalepre_natrichness,
-               b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2021Fall) %>%
-  median_qi(.width=c(0.9)) %>%
-  mutate(response = "Composition",
-         plantings = "Plantings excluded",
-         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
-                          ifelse(.lower<0 & .upper<0,
-                                 "nonzero", "contains.zero")))
-
-##plantings included
-intsextra.comp.resist <- resist_modr_extracover %>%
-  gather_draws(b_scalepre_invrichness,
-               b_scalepre_natrichness,
-               b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2021Fall) %>%
-  median_qi(.width=c(0.9)) %>%
-  mutate(response = "Composition (ext)",
-         plantings = "Plantings included",
-         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
-                          ifelse(.lower<0 & .upper<0,
-                                 "nonzero", "contains.zero")))
-
-c.resist.posteriors <- rbind(ints.comp.resist, intsextra.comp.resist)
-
-#Resilience
-##plantings excluded
-ints.comp.resil <- resil_modr %>%
-  gather_draws(b_scalepre_invrichness,
-               b_scalepre_natrichness,
-               b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
-  median_qi(.width=c(0.9)) %>%
-  mutate(response = "Composition",
-         plantings = "Plantings excluded",
-         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
-                          ifelse(.lower<0 & .upper<0,
-                                 "nonzero", "contains.zero")))
-
-##plantings included
-intsextra.comp.resil <- resil_modr_extracover %>%
-  gather_draws(b_scalepre_invrichness,
-               b_scalepre_natrichness,
-               b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
-  median_qi(.width=c(0.9)) %>%
-  mutate(response = "Composition (ext)",
-         plantings = "Plantings included",
-         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
-                          ifelse(.lower<0 & .upper<0,
-                                 "nonzero", "contains.zero")))
-
-c.resil.posteriors <- rbind(ints.comp.resil, intsextra.comp.resil)
-#Recovery
-##plantings excluded
-ints.comp.reco <- recov_modr %>%
-  gather_draws(b_scalepre_invrichness,
-               b_scalepre_natrichness,
-               b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
-  median_qi(.width=c(0.9)) %>%
-  mutate(response = "Composition",
-         plantings = "Plantings excluded",
-         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
-                          ifelse(.lower<0 & .upper<0,
-                                 "nonzero", "contains.zero")))
-##plantings included
-intsextra.comp.reco <- recov_modr_extracover %>%
-  gather_draws(b_scalepre_invrichness,
-               b_scalepre_natrichness,
-               b_scaleCHJU,
-               b_scaleBRTE,
-               b_scaleN_ug.g.instant_2022Spring) %>%
-  median_qi(.width=c(0.9)) %>%
-  mutate(response = "Composition (ext)",
-         plantings = "Plantings included",
-         nonzero = ifelse(.lower>0 &.upper>0, "nonzero",
-                          ifelse(.lower<0 & .upper<0,
-                                 "nonzero", "contains.zero")))
-
-c.reco.posteriors <- rbind(ints.comp.reco, intsextra.comp.reco)
 
 
 #add metric, 
@@ -304,12 +420,11 @@ c.posteriors <- rbind(c.resist.posteriors, c.resil.posteriors, c.reco.posteriors
 #rename variables
 c.posteriors <- c.posteriors %>%
   mutate(.variable = recode(.variable, 
-                            b_scalepre_invrichness = "Pre-treatment Invasive Richness",
-                            b_scalepre_natrichness = "Pre-treatment Native Richness",
-                            b_scaleCHJU = "Pre-treatment C. juncea Cover",
-                            b_scaleBRTE = "Pre-treatment B. tectorum Cover",
-                            b_scaleN_ug.g.instant_2021Fall = "Pre-treatment PAN",
-                            b_scaleN_ug.g.instant_2022Spring = "Post-treatment PAN"
+                            b_scalepre_invrichness = "Pre-treatment<br>Invasive Richness",
+                            b_scalepre_natrichness = "Pre-treatment<br>Native Richness",
+                            b_scaleCHJU = "Pre-treatment<br>*C. juncea* Cover",
+                            b_scaleBRTE = "Pre-treatment<br>*B. tectorum* Cover",
+                            b_scaleN_ug.g.instant_2022Spring = "Post-treatment<br>PAN"
   ))
 
 #make fix ordering of factors
@@ -321,11 +436,11 @@ c.posteriors$Metric <- factor(c.posteriors$Metric,
                                          "Resilience",
                                          "Recovery"))
 c.posteriors$.variable <- factor(c.posteriors$.variable,
-                                 levels = c("Post-treatment PAN", "Pre-treatment PAN",
-                                            "Pre-treatment C. juncea Cover", "Pre-treatment B. tectorum Cover",
-                                            "Pre-treatment Native Richness", "Pre-treatment Invasive Richness"))
+                                 levels = c("Post-treatment<br>PAN", 
+                                            "Pre-treatment<br>*C. juncea* Cover", "Pre-treatment<br>*B. tectorum* Cover",
+                                            "Pre-treatment<br>Native Richness", "Pre-treatment<br>Invasive Richness"))
 
-supfig15b <- ggplot(c.posteriors, aes(y =.variable,
+supfig16b <- ggplot(c.posteriors, aes(y =.variable,
                                       color=plantings,
                                       alpha = nonzero,
                                       shape=plantings)) +
@@ -357,36 +472,99 @@ supfig15b <- ggplot(c.posteriors, aes(y =.variable,
                               "Pre-treatment <br> *B. tectorum* Cover",
                               "Pre-treatment <br> Native Richness", 
                               "Pre-treatment <br> Invasive Richness")) +
-  theme_bw() + facet_wrap(~Metric, scales="free_x") + 
+  theme_bw() + 
+  facet_grid(adjustment~Metric, scales=c("free"), space="free_y") + 
   theme(legend.title = element_blank(),
         axis.title.x = element_text(size = 14),
         axis.text.y = element_markdown(size = 14),
         axis.text.x = element_text(size = 10.5),
         legend.text = element_text(size = 14),
-        strip.text = element_text(size = 14), 
+        strip.text.x = element_text(size = 14), 
+        strip.text.y = element_blank(),
         legend.position = "inside",
         legend.justification.inside = c(0.025,0.025)) 
 #
 
 #combine/stack plots 
-supfig15 <- plot_grid(supfig15a, supfig15b, 
+supfig16 <- plot_grid(supfig16a, supfig16b, 
           labels = c("a", "b"),
           nrow=2)
 
-ggsave(plot = supfig15,
-       file = "figures/supfig15.png",
+ggsave(plot = supfig16,
+       file = "figures/supfig16.png",
        width = 9.5, height = 9, unit = c("in"), dpi = 400)
 
 
-## SupFig X Relative cover of restoration plantings #####
-## relative cover of invasive, native, "our" native and bareground in plots
+## SupFig 17. Absolute cover of invasive and native species and restoration plantings #####
 
-plantcov_long <- read.csv("data/plantcov_long.csv") %>% 
-  filter(Site <= 10 & Year <= 2024) 
-  # interest 
+supfig17 <- df_divcov %>% 
+  mutate(Sprayed = ifelse(Sprayed == "Yes", "Sprayed", "Control")) %>%
+  select(Site, Plot, Sprayed, Year, invcover_abs, natcover_abs, natexcover_abs) %>%
+  mutate(plantingcover_abs = natexcover_abs - natcover_abs) %>%
+  mutate(plantingcover_abs = ifelse(Year == 2021, NA, plantingcover_abs)) %>%
+  pivot_longer(cols = c(invcover_abs, natcover_abs, plantingcover_abs), names_to = "covertype", values_to = "coveramount") %>% 
+  group_by(Sprayed, Year, covertype) %>% 
+  reframe(mcover = mean(coveramount),
+          sdcover = sd(coveramount)) %>%
+  drop_na() %>%
+ggplot(aes(x = Year, y = mcover, shape = Sprayed, color = covertype)) + 
+  geom_point(aes(x = Year, y = mcover), 
+             size = 3, position = position_dodge(width = 0.4)) + 
+  geom_errorbar(aes(ymin = mcover - sdcover, ymax = mcover + sdcover), 
+                width = 0, position = position_dodge(width = 0.4)) + 
+  geom_path(aes(Year, mcover, color = covertype), 
+            position = position_dodge(width = 0.4)) +
+  scale_shape_manual(values = c(1, 17)) +
+  scale_color_manual(values = c("#EE6677", "#228833", "#85d872ff")) +
+  theme_bw() +
+  labs(y = "Absolute Cover") + 
+  guides(color = "none") +
+  facet_wrap(~covertype,
+             labeller = as_labeller(c(
+               "invcover_abs" = "Invasive",
+               "natcover_abs" = "Native",
+               "plantingcover_abs" = "Restoration Plantings"))) +
+  theme(axis.text = element_text(size = 14),
+        axis.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        legend.title = element_blank(),
+        legend.position = "inside",
+        legend.position.inside = c(0.85, 0.85),
+        strip.text = element_text(size = 16)) 
 
 
+ggsave(plot=supfig17, file="figures/supfig17.png",
+       width = 9, height = 5, unit = c("in"), dpi = 400)
 
+#
+## SupFig18. Interannual compositional change of sprayed and control plots ####
+
+supfig18 <- interannual_compdist %>%
+  mutate(Sprayed = ifelse(Sprayed == "Yes", "Sprayed", "Control")) %>%
+  group_by(Sprayed, YearComp) %>%
+  reframe(
+    mvalue = mean(value),
+    sdvalue = sd(value)
+  ) %>%
+  ggplot(aes(x = YearComp, y = mvalue, shape = Sprayed, group = Sprayed)) + 
+  geom_point(size = 3, position = position_dodge(width = 0.4)) +
+  geom_errorbar(aes(ymin = mvalue - sdvalue, ymax = mvalue + sdvalue), 
+                width = 0, position = position_dodge(width = 0.4)) +
+  geom_path(position = position_dodge(width = 0.4)) +
+  scale_shape_manual(values = c(1, 17)) +
+  theme_bw() + ylim(0,1) +
+  labs(y = "Interannual Compositional Dissimilarity",
+       x = "Year -> Year") + 
+  theme(axis.text = element_text(size = 14),
+        axis.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        legend.title = element_blank(),
+        legend.position = "inside",
+        legend.position.inside = c(0.85, 0.85),
+        strip.text = element_text(size = 16)) 
+
+ggsave(plot=supfig18, file="figures/supfig18.png",
+       width = 8, height = 6, unit = c("in"), dpi = 400)
 
 
 

@@ -1,11 +1,11 @@
 ## Resistance and resilience to restoration: Plant diversity and soil resources promote the post-disturbance stability of invaded communities #####
 
-## 4.6.2 Supplement F Models:
+## 4.6.1 Supplement F Data:
 
-## Purpose: This script fits an alternate model specification: Estimated effect of diversity, dominance, and soil nitrogen on system stability when restoration-associated native plantings are included in measured of post-treatment native cover and composition
+## Purpose: This script prepares data for supp fig 16 - absolute cover of invasive, native and restoration plantings, and supfig 17. - interannual compositional change and comparison in cover between control and sprayed plots 
 
 ## Author: KED
-## Updated: 11/11/2026
+## Updated: 11/19/2026
 ######
 
 ## This analysis requires use of Ecotraj 0.1.1
@@ -20,9 +20,9 @@ library(brms)
 library(tidybayes)
 library(ggtext)
 library(ecotraj)
-#
 
-### Data ####
+
+#data
 source(here("1.0.Data.Set-up.R"))
 source(here("1.1.RRR.Cover.R"))
 extranat_cover_df <- read.csv("data/onat_test_dfdivcov.csv") %>%
@@ -30,7 +30,25 @@ extranat_cover_df <- read.csv("data/onat_test_dfdivcov.csv") %>%
   rename(extranatcover_abs = onatcover_abs) %>%
   mutate(Site = as.factor(Site), Plot = as.factor(Plot))
 
-### Prepare native absolute cover df for "extranatives" (aka our plantings included) ####
+
+## General Data Prep #####
+df_divcov$Site <- factor(df_divcov$Site, 
+                         levels = c("1","2","3","4","5",
+                                    "6","7","8","9","10"))
+df_divcov$Plot <- factor(df_divcov$Plot, 
+                         levels = c("1","2","3","4","5",
+                                    "6","7","8","9","10",
+                                    "11","12","13"))
+pretreat$Site <- factor(pretreat$Site, 
+                        levels = c("1","2","3","4","5",
+                                   "6","7","8","9","10"))
+pretreat$Plot <- factor(pretreat$Plot, 
+                        levels = c("1","2","3","4","5",
+                                   "6","7","8","9","10",
+                                   "11","12","13"))
+## Supplement F Modeling datasets ####
+
+### Prepare native absolute cover df for "extranatives" (aka our plantings included) 
 #absolute cover dataframe
 extranatabsdf <- df_divcov %>%
   select(Site, Plot, Year, -natcover_abs) %>% 
@@ -42,9 +60,9 @@ extranatabsdf <- df_divcov %>%
 
 # unlike in the invasive data, native absences are possible:
 extranatabsdf <- extranatabsdf %>% filter(extranatcover_abs_2021 != 0 &
-                                      extranatcover_abs_2022 != 0 &
-                                      extranatcover_abs_2023 != 0 &
-                                      extranatcover_abs_2024 != 0  )
+                                            extranatcover_abs_2022 != 0 &
+                                            extranatcover_abs_2023 != 0 &
+                                            extranatcover_abs_2024 != 0  )
 
 #add more soil variables:
 extranatabsdf_soil <- extranatabsdf  %>% 
@@ -130,8 +148,8 @@ extranatabsdf_soil <- invabsdf_soil %>% select(Site, Plot, Sprayed, invcover_abs
   relocate("invcover_abs_2022", .after = extranatcover_abs_2024)
 
 extranatabsdf_soil$Site <- factor(extranatabsdf_soil$Site, 
-                               levels = c("1","2","3","4","5",
-                                          "6","7","8","9","10"))
+                                  levels = c("1","2","3","4","5",
+                                             "6","7","8","9","10"))
 
 #remove those without native richness & add site-level mean variables for focal dominants:
 extranatabsdf_soil2 <- extranatabsdf_soil %>% 
@@ -146,21 +164,7 @@ extranatabsdf_soil2 <- extranatabsdf_soil %>%
 # invabsdf_soil
 # extranatabsdf_soil2
 
-### Prepare composition df with our plantings included ####
-df_divcov$Site <- factor(df_divcov$Site, 
-                         levels = c("1","2","3","4","5",
-                                    "6","7","8","9","10"))
-df_divcov$Plot <- factor(df_divcov$Plot, 
-                         levels = c("1","2","3","4","5",
-                                    "6","7","8","9","10",
-                                    "11","12","13"))
-pretreat$Site <- factor(pretreat$Site, 
-                        levels = c("1","2","3","4","5",
-                                   "6","7","8","9","10"))
-pretreat$Plot <- factor(pretreat$Plot, 
-                        levels = c("1","2","3","4","5",
-                                   "6","7","8","9","10",
-                                   "11","12","13"))
+### Prepare composition df with our plantings included 
 
 #create 'metadata' df with site, plot, date, and treatment info
 spp.rel.all2 <- spp.rel.all %>%
@@ -365,163 +369,84 @@ RRRo_df <- RRRo_df %>%
 
 
 RRRo_df$Site <- factor(RRRo_df$Site, 
-                      levels = c("1","2","3","4","5",
-                                 "6","7","8","9","10"))
+                       levels = c("1","2","3","4","5",
+                                  "6","7","8","9","10"))
 RRRo_df$Plot <- factor(RRRo_df$Plot, 
-                      levels = c("1","2","3","4","5",
-                                 "6","7","8","9","10",
-                                 "11","12","13"))
+                       levels = c("1","2","3","4","5",
+                                  "6","7","8","9","10",
+                                  "11","12","13"))
 RRRo_df <- RRRo_df %>% relocate(c("LRR.resistance", "LRR.resilience", "LRR.recovery",
-                                "Y21_Y22", "Y21_Y24", "Y21_Y22_conmean", "Y21_Y24_conmean"),
-                              .after = Sprayed)
+                                  "Y21_Y22", "Y21_Y24", "Y21_Y22_conmean", "Y21_Y24_conmean"),
+                                .after = Sprayed)
 
 RRRo_df <- RRRo_df %>% group_by(Site) %>% mutate(slm.brte = mean(BRTE),
-                                               slm.chju = mean(CHJU), 
-                                               slm.epbr = mean(EPBR3),
-                                               slm.br = mean(Bromus),
-                                               slm.pobu = mean(POBU)) %>% ungroup()
+                                                 slm.chju = mean(CHJU), 
+                                                 slm.epbr = mean(EPBR3),
+                                                 slm.br = mean(Bromus),
+                                                 slm.pobu = mean(POBU)) %>% ungroup()
 
-#####
+
 #
+
+
+
+
+## SupFig 18 Data: Interannual compositional change ####
+#create 'metadata' df with site, plot, date, and treatment info
+scr.3 <- spp.comp.rel 
+
+dist <- vegdist(scr.3, method = "bray")
+
+interannual_compdist <- dist %>%
+  #convert to matrix
+  as.matrix() %>%
+  #resolve rownames
+  as_tibble(rownames="sample") %>%
+  pivot_longer(-sample) %>%
+  #rename columns to keep straight comparisons
+  dplyr::rename(PlotID = sample,
+                CompareID = name) %>%
+  #remove same site comparisons
+  filter(PlotID != CompareID) %>%
+  #remove opposite of site comparisons
+  mutate(
+    pair_min = pmin(PlotID, CompareID),
+    pair_max = pmax(PlotID, CompareID)
+  ) %>%
+  distinct(pair_min, pair_max, .keep_all = TRUE) %>%
+  dplyr::select(-pair_min, -pair_max) %>%
+  separate(PlotID, into = c("Site.1", "Plot.1","Year.1")) %>%
+  separate(CompareID, into = c("Site.2", "Plot.2","Year.2")) %>%
+  #filter for only same site-plot comparisons (across-years)
+  filter(Site.1 == Site.2 & Plot.1 == Plot.2) %>%
+  #make year-comparison variable 
+  mutate(YearComp = paste(Year.1, Year.2, sep = "_")) %>%
+  #add treatment info 
+  left_join(pretreat %>% 
+              mutate(Site = as.character(Site), Plot = as.character(Plot)) %>%
+              dplyr::select(Site, Plot, Sprayed), 
+            join_by(Site.1 == Site,
+                    Plot.1 == Plot)) %>%
+  mutate(value = ifelse(value == 1, 0.999, 
+                        ifelse(value == 0, 0.001, value))) %>%
+  filter(YearComp == "2021_2022" |YearComp == "2022_2023" | YearComp == "2023_2024")
+
+         
+## Clean up ####
 rm(bray1, bray2, braydf1, braydf2, braymat1, braymat2, brch21, controlmeans, 
-   df_divcov, fun.comp.rel, invabsdf, natabsdf_soil2,
+   fun.comp.rel, invabsdf, natabsdf_soil2,
    controlmeanlengths, distmat1, distmat2, distmatrix1, distmatrix2,
    mundlaks, mypoints, natabsdf, natabsdf_soil,extranat_cover_df,
-   extranatabsdf,extranatabsdf_soil, plantattribs, pretreat, prism, 
+   extranatabsdf,extranatabsdf_soil, plantattribs, prism, 
    soildata, soildata2, spp.comp, spp.rel.all, spp.rel.all2, spp.comp.rel, spp.comp2, spp.rel.inv,
    meta, meta1, plots1, plots2, scr.1, scr.2, tr_lengths_df1, tr_lengths_df2, 
-   tr_lengths1, tr_lengths2, treat1)
-#
+   tr_lengths1, tr_lengths2, treat1,
+   dist, scr.3)
 
 
 
-### MODELS - Native Cover #####
-# RESISTANCE based on native cover
-nat_resistmodr_extracover <- brm(LRR.resistance ~ 
-                                 scale(pre_invrichness) +
-                                 scale(pre_natrichness) +
-                                 scale(CHJU) + 
-                                 scale(BRTE) +
-                                 scale(N_ug.g.instant_2021Fall) +
-                                 scale(slm.brte) +
-                                 scale(slm.chju) +
-                                 scale(slmr.inv) +
-                                 scale(slmr.nat) +
-                                 scale(Heatload) +
-                                 scale(slm.N.21fall) +
-                                 (1 | Site), 
-                               data = subset(extranatabsdf_soil2,
-                                             Sprayed=="Yes"), 
-                               warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                               control = list(adapt_delta = 0.999, max_treedepth = 12))
-
-#RESILIENCE (2024)  based on native cover
-nat_resilience24_modr_extracover <- brm(LRR.resilience24 ~ 
-                                        scale(pre_invrichness) +
-                                        scale(pre_natrichness) +
-                                        scale(CHJU) +
-                                        scale(BRTE) +
-                                        scale(N_ug.g.instant_2022Spring) +
-                                        scale(slm.brte) +
-                                        scale(slm.chju) +
-                                        scale(LRR.resistance) +
-                                        scale(slmr.inv) +
-                                        scale(slmr.nat) +
-                                        scale(Heatload) +
-                                        scale(slm.N.22sp) +
-                                        (1 | Site), 
-                                      data = subset(extranatabsdf_soil2,
-                                                    Sprayed=="Yes"),
-                                      warmup = 1000, iter = 2000, chains = 4, seed = 123, 
-                                      control = list(adapt_delta = 0.999, 
-                                                     max_treedepth = 12))
-
-#RECOVERY based on native cover
-nat_recovermodr_extracover <- brm(LRR.recovery ~ 
-                                  scale(pre_invrichness) +
-                                  scale(pre_natrichness) +
-                                  scale(CHJU) +
-                                  scale(BRTE) +
-                                  scale(N_ug.g.instant_2022Spring) +
-                                  scale(slm.brte) +
-                                  scale(slm.chju) +
-                                  scale(slmr.inv) +
-                                  scale(slmr.nat) +
-                                  scale(Heatload) +
-                                  scale(slm.N.22sp) +
-                                  (1 | Site), 
-                                data = subset(extranatabsdf_soil2,
-                                              Sprayed=="Yes"),
-                                warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                                control = list(adapt_delta = 0.999, 
-                                               max_treedepth = 12))
-##
-
-### MODELS - Composition #####
-#RESISTANCE based on composition
-resist_modr_extracover <- brm(LRR.resistance ~ 
-                     scale(pre_invrichness) +
-                     scale(pre_natrichness) +
-                     scale(BRTE) +
-                     scale(CHJU) +
-                     scale(N_ug.g.instant_2021Fall) +
-                     scale(slm.brte) +
-                     scale(slm.chju) +
-                     scale(Heatload) +
-                     scale(slmr.nat) +
-                     scale(slmr.inv) +
-                     scale(slm.N.f21) +
-                     (1 | Site),
-                   data = subset(RRRo_df,
-                                 Sprayed=="Yes"),
-                   warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                   control = list(adapt_delta = 0.999))
 
 
-#RESILIENCE based on composition
-resil_modr_extracover <- brm(LRR.resilience ~
-                    scale(pre_invrichness) +
-                    scale(pre_natrichness) +
-                    scale(BRTE) +
-                    scale(CHJU) +
-                    scale(N_ug.g.instant_2022Spring) +
-                    scale(slm.brte) +
-                    scale(slm.chju) +
-                    scale(LRR.resistance) +
-                    scale(Heatload) +
-                    scale(slmr.nat) +
-                    scale(slmr.inv) +
-                    scale(slm.N.s22) +
-                    (1 | Site),
-                  data = subset(RRRo_df,
-                                Sprayed=="Yes"),
-                  warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                  control = list(adapt_delta = 0.999, max_treedepth = 12))
 
 
-#RECOVERY based on composition
-recov_modr_extracover <- brm(LRR.recovery ~ 
-                    scale(pre_invrichness) +
-                    scale(pre_natrichness) +
-                    scale(CHJU) +
-                    scale(BRTE) +
-                    scale(N_ug.g.instant_2022Spring) +
-                    scale(Heatload) +
-                    scale(slm.brte) +
-                    scale(slm.chju) +
-                    scale(slmr.nat) +
-                    scale(slmr.inv) +
-                    scale(slm.N.s22) +
-                    (1 | Site), 
-                  data = subset(RRRo_df,
-                                Sprayed=="Yes"),
-                  warmup = 1000, iter = 2000, chains = 4, seed = 123,
-                  control = list(adapt_delta = 0.999, max_treedepth = 12))
 
-#
-model_folder <- "data/outputs"
-models <- ls(pattern = "modr_extracover$")
-for(nm in models) {
-  saveRDS(get(nm), file = file.path(model_folder, paste0(nm, ".RDS"))
-  )
-}

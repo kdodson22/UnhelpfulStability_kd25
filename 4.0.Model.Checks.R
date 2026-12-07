@@ -5,7 +5,7 @@
 ## Purpose: This script completes model diagnostics for the model fits in 2.0, including probability of direction for posterior parameter estimates, model fit statistics, and description of priors.
 
 ## Author: K. Dodson 
-## Date: Updated 8/7/2026
+## Date: Updated 11/30/2026
 
 library(tidyverse)
 library(here)
@@ -21,43 +21,105 @@ library(bayestestR)
 ## Extract Priors for supplementary information #####
 get_prior(inv_resistmodr)
 get_prior(inv_resilience24_modr)
+get_prior(inv_resilience24_modr_B)
 get_prior(inv_recovermodr)
+get_prior(inv_recovermodr_B)
 
 get_prior(nat_resistmodr)
 get_prior(nat_resilience24_modr)
+get_prior(nat_resilience24_modr_B)
 get_prior(nat_recovermodr)
+get_prior(nat_recovermodr_B)
 
 get_prior(resist_modr)
 get_prior(resil_modr)
+get_prior(resil_modr_B)
 get_prior(recov_modr)
+get_prior(recov_modr_B)
+
 
 ## Evaluate Model Fit #####
+#type_metric_adjustment_fit
 # Mean absolute error:
-round(performance::mae(inv_resistmodr), digits = 3)
-round(performance::mae(inv_resilience24_modr), digits = 3)
-round(performance::mae(inv_recovermodr), digits = 3)
+inv_resist_A_mae <- round(performance::mae(inv_resistmodr), digits = 3)
+inv_resil_A_mae <- round(performance::mae(inv_resilience24_modr), digits = 3)
+inv_recov_A_mae <- round(performance::mae(inv_recovermodr), digits = 3)
+inv_resil_B_mae <- round(performance::mae(inv_resilience24_modr_B), digits = 3)
+inv_recov_B_mae <- round(performance::mae(inv_recovermodr_B), digits = 3)
 
-round(performance::mae(nat_resistmodr), digits = 3)
-round(performance::mae(nat_resilience24_modr), digits = 3)
-round(performance::mae(nat_recovermodr), digits = 3)
+nat_resist_A_mae <- round(performance::mae(nat_resistmodr), digits = 3)
+nat_resil_A_mae <- round(performance::mae(nat_resilience24_modr), digits = 3)
+nat_recov_A_mae <- round(performance::mae(nat_recovermodr), digits = 3)
+nat_resil_B_mae <- round(performance::mae(nat_resilience24_modr_B), digits = 3)
+nat_recov_B_mae <- round(performance::mae(nat_recovermodr_B), digits = 3)
 
-round(performance::mae(resist_modr), digits = 3)
-round(performance::mae(resil_modr), digits = 3)
-round(performance::mae(recov_modr), digits = 3)
+com_resist_A_mae <- round(performance::mae(resist_modr), digits = 3)
+com_resil_A_mae <- round(performance::mae(resil_modr), digits = 3)
+com_recov_A_mae <- round(performance::mae(recov_modr), digits = 3)
+com_resil_B_mae <- round(performance::mae(resil_modr_B), digits = 3)
+com_recov_B_mae <- round(performance::mae(recov_modr_B), digits = 3)
+
+mae <- data.frame(
+  type = c(rep("Invasive",5), rep("Native",5), rep("Composition",5)),
+  metric = rep(c("Resistance", "Resilience", "Recovery","Resilience","Recovery"), 3),
+  adjustment = rep(c("A","A","A", "B","B"), 3),
+  MAE = c(inv_resist_A_mae, inv_resil_A_mae, inv_recov_A_mae, inv_resil_B_mae, inv_recov_B_mae,
+          nat_resist_A_mae, nat_resil_A_mae, nat_recov_A_mae, nat_resil_B_mae, nat_recov_B_mae,
+          com_resist_A_mae, com_resil_A_mae, com_recov_A_mae, com_resil_B_mae, com_recov_B_mae))
 
 # Bayesian r2
-bayes_R2(inv_resistmodr)
-bayes_R2(inv_resilience24_modr)
-bayes_R2(inv_recovermodr)
+inv_resist_A_R2 <- bayes_R2(inv_resistmodr)[1,1]
+inv_resil_A_R2 <- bayes_R2(inv_resilience24_modr)[1,1]
+inv_recov_A_R2 <- bayes_R2(inv_recovermodr)[1,1]
+inv_resil_B_R2 <- bayes_R2(inv_resilience24_modr_B)[1,1]
+inv_recov_B_R2 <- bayes_R2(inv_recovermodr_B)[1,1]
 
-bayes_R2(nat_resistmodr)
-bayes_R2(nat_resilience24_modr)
-bayes_R2(nat_recovermodr)
+nat_resist_A_R2 <- bayes_R2(nat_resistmodr)[1,1]
+nat_resil_A_R2 <- bayes_R2(nat_resilience24_modr)[1,1]
+nat_recov_A_R2 <- bayes_R2(nat_recovermodr)[1,1]
+nat_resil_B_R2 <- bayes_R2(nat_resilience24_modr_B)[1,1]
+nat_recov_B_R2 <- bayes_R2(nat_recovermodr_B)[1,1]
 
-bayes_R2(resist_modr)
-bayes_R2(resil_modr)
-bayes_R2(recov_modr)
+com_resist_A_R2 <- bayes_R2(resist_modr)[1,1]
+com_resil_A_R2 <- bayes_R2(resil_modr)[1,1]
+com_recov_A_R2 <- bayes_R2(recov_modr)[1,1]
+com_resil_B_R2 <- bayes_R2(resil_modr_B)[1,1]
+com_recov_B_R2 <- bayes_R2(recov_modr_B)[1,1]
 
+R2 <- data.frame(
+  type = c(rep("Invasive",5), rep("Native",5), rep("Composition",5)),
+  metric = rep(c("Resistance", "Resilience", "Recovery","Resilience", "Recovery"), 3),
+  adjustment = rep(c("A","A","A", "B","B"), 3),
+  R2 = c(inv_resist_A_R2, inv_resil_A_R2, inv_recov_A_R2, inv_resil_B_R2, inv_recov_B_R2,
+         nat_resist_A_R2, nat_resil_A_R2, nat_recov_A_R2, nat_resil_B_R2, nat_recov_B_R2,
+         com_resist_A_R2, com_resil_A_R2, com_recov_A_R2, com_resil_B_R2, com_recov_B_R2)
+  ) 
+
+modelfit_df <- full_join(mae, R2, join_by(type, metric, adjustment)) %>% 
+  rename(Type = type,
+         `Stability Metric` = metric,
+         `Adjustment Set` = adjustment) %>%
+  as.data.frame() %>%
+  mutate(R2 = round(R2, 3)) 
+  
+inv_fit_table <- modelfit_df %>%
+  filter(Type == "Invasive") %>%
+  gt() %>% cols_hide(Type) %>%
+  tab_header(title = "Invasive")
+
+nat_fit_table <- modelfit_df %>%
+  filter(Type == "Native") %>%
+  gt() %>% cols_hide(Type) %>%
+  tab_header(title = "Native")
+
+com_fit_table <- modelfit_df %>%
+  filter(Type == "Composition") %>%
+  gt() %>% cols_hide(Type) %>%
+  tab_header(title = "Composition")
+
+inv_fit_table 
+nat_fit_table
+com_fit_table
 
 
 ## Probability of direction and predicted effects on scale of response (marginal effects) #####
@@ -65,14 +127,17 @@ bayes_R2(recov_modr)
 p_direction(inv_recovermodr)
 p_direction(inv_resilience24_modr)
 p_direction(inv_resistmodr)
+p_direction(inv_resilience24_modr_B)
 
 p_direction(nat_recovermodr)
-p_direction(nat_resilience24_modr)
-p_direction(nat_resistmodr)
+p_direction(nat_resilience24_modr_B)
+p_direction(nat_resistmodr_B)
+p_direction(nat_resilience24_modr_B)
 
 p_direction(recov_modr)
 p_direction(resil_modr)
 p_direction(resist_modr)
+p_direction(resil_modr_B)
 
 
 # Calculate exact percent change for each coefficient using the medians from Figure 3

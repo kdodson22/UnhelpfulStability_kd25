@@ -51,61 +51,76 @@ icrecov_pred <- icrecov_pred %>%
 
 ##Deviance Models 
 #invasive richness
+invrich_quantile <- quantile(recov_cor_df$pre_invrichness, probs = c(0.025, 0.975), na.rm = TRUE)
 recovdiff_invrich <- datagrid(model = recovdiff_mod,
-                              pre_invrichness = seq_range(recov_cor_df$pre_invrichness, 100))
+                              pre_invrichness = seq_range(invrich_quantile, 100))
 recovdiff_invrich_pred <- predictions(recovdiff_mod, 
                                       newdata = recovdiff_invrich,
-                                      conf_level = 0.5)
+                                      re_formula = NA,
+                                      conf_level = 0.9)
 recovdiff_invrich_pred <- recovdiff_invrich_pred %>%
   select(estimate:conf.high, 
          pre_invrichness) %>%
-  mutate(mod = "Recovery Difference")
+  mutate(mod = "Recovery Difference",
+         adjustment="Plant Composition Hypotheses")
 
 
 #native richness
+natrich_quantile <- quantile(recov_cor_df$pre_natrichness, probs = c(0.025, 0.975), na.rm = TRUE)
 recovdiff_natrich <- datagrid(model = recovdiff_mod,
-                              pre_natrichness = seq_range(recov_cor_df$pre_natrichness, 100))
+                              pre_natrichness = seq_range(natrich_quantile, 100))
 recovdiff_natrich_pred <- predictions(recovdiff_mod, 
                                       newdata = recovdiff_natrich,
-                                      conf_level = 0.5)
+                                      re_formula = NA,
+                                      conf_level = 0.9)
 recovdiff_natrich_pred <- recovdiff_natrich_pred %>%
   select(estimate:conf.high, 
          pre_natrichness) %>%
-  mutate(mod = "Recovery Difference")
+  mutate(mod = "Recovery Difference",
+         adjustment="Plant Composition Hypotheses")
 
 
 #BRTE
+brte_quantile <- quantile(recov_cor_df$BRTE, probs = c(0.025, 0.975), na.rm = TRUE)
 recovdiff_brte <- datagrid(model = recovdiff_mod,
-                           BRTE = seq_range(recov_cor_df$BRTE, 100))
+                           BRTE = seq_range(brte_quantile, 100))
 recovdiff_brte_pred <- predictions(recovdiff_mod, 
                                    newdata = recovdiff_brte,
-                                   conf_level = 0.5)
+                                   re_formula = NA,
+                                   conf_level = 0.9)
 recovdiff_brte_pred <- recovdiff_brte_pred %>%
   select(estimate:conf.high, 
          BRTE) %>%
-  mutate(mod = "Recovery Difference")
+  mutate(mod = "Recovery Difference",
+         adjustment="Plant Composition Hypotheses")
 
 #CHJU
+chju_quantile <- quantile(recov_cor_df$CHJU, probs = c(0.025, 0.975), na.rm = TRUE)
 recovdiff_chju <- datagrid(model = recovdiff_mod,
-                           CHJU = seq_range(recov_cor_df$CHJU, 100))
+                           CHJU = seq_range(chju_quantile, 100))
 recovdiff_chju_pred <- predictions(recovdiff_mod, 
                                    newdata = recovdiff_chju,
-                                   conf_level = 0.5)
+                                   re_formula = NA,
+                                   conf_level = 0.9)
 recovdiff_chju_pred <- recovdiff_chju_pred %>%
   select(estimate:conf.high, 
          CHJU) %>%
-  mutate(mod = "Recovery Difference")
+  mutate(mod = "Recovery Difference",
+         adjustment="Plant Composition Hypotheses")
 
 #PAN
-recovdiff_pan <- datagrid(model = recovdiff_mod,
-                          N_ug.g.instant_2022Spring = seq_range(recov_cor_df$N_ug.g.instant_2022Spring, 100))
-recovdiff_pan_pred <- predictions(recovdiff_mod, 
+pan_quantile <- quantile(recov_cor_df$N_ug.g.instant_2022Spring, probs = c(0.025, 0.975), na.rm = TRUE)
+recovdiff_pan <- datagrid(model = recovdiff_mod_B,
+                          N_ug.g.instant_2022Spring = seq_range(pan_quantile, 100))
+recovdiff_pan_pred <- predictions(recovdiff_mod_B, 
                                   newdata = recovdiff_pan,
-                                  conf_level = 0.5)
+                                  re_formula = NA,
+                                  conf_level = 0.9)
 recovdiff_pan_pred <- recovdiff_pan_pred %>%
   select(estimate:conf.high, 
          N_ug.g.instant_2022Spring) %>%
-  mutate(mod = "Recovery Difference")
+  mutate(mod = "Recovery Difference",
+         adjustment="Resource\nHypothesis")
 
 ## Richness
 #combine richness dfs 
@@ -168,7 +183,7 @@ invasive
 recovery
 than
 expected",
-           fill = NA, hjust = 1, size = 4.5,   label.size = NA) +
+          hjust = 1, size = 4.5 ) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
               alpha=0.15, colour = NA) + 
   annotate("segment", x = -1, y = -1.8, yend = 0, 
@@ -207,10 +222,10 @@ invasive
 recovery
 than
 expected",
-           fill = NA, hjust = 1, size = 4.5,   label.size = NA) +
+           hjust = 1, size = 4.5) +
   annotate("segment", x = 3.65, y = 0, yend = 0.85, 
            arrow = arrow(length = unit(0.5, "cm"), angle = 35), 
-           color = "black", size = 2) +
+           color = "black", linewidth = 2) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high, fill = RichType),
               alpha=0.15) + 
   geom_line(aes(y=estimate, colour = RichType), linewidth=1) +
@@ -251,7 +266,7 @@ invasive
 recovery
 than
 expected",
-           fill = NA, hjust = 1, size = 4.5,   label.size = NA) +
+           hjust = 1, size = 4.5) +
   annotate("segment", x = 0.365, y = 0, yend = 0.85, 
            arrow = arrow(length = unit(0.5, "cm"), angle = 35), 
            color = "black", size = 2) +
