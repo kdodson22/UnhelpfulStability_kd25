@@ -18,11 +18,6 @@
 invrich_apath <- brm(pre_invfuncrichness | trials(5)~ 
                        scale(pre_invrichness) +
                        scale(pre_natrichness) +
-                       scale(CHJU) + 
-                       scale(BRTE) +
-                       scale(N_ug.g.instant_2021Fall) +
-                       scale(slm.brte) +
-                       scale(slm.chju) +
                        scale(slmr.inv) +
                        scale(slmr.nat) +
                        scale(Heatload) +
@@ -38,11 +33,6 @@ invrich_apath <- brm(pre_invfuncrichness | trials(5)~
 natrich_apath <- brm(pre_natfuncrichness | trials(4)~ 
                        scale(pre_invrichness) +
                        scale(pre_natrichness) +
-                       scale(CHJU) + 
-                       scale(BRTE) +
-                       scale(slm.brte) +
-                       scale(slm.chju) +
-                       scale(N_ug.g.instant_2021Fall) +
                        scale(slmr.inv) +
                        scale(slmr.nat) +
                        scale(Heatload) +
@@ -71,11 +61,8 @@ inv_resistmodr_fr <- brm(LRR.resistance ~
                            scale(pre_natfuncrichness) +
                            scale(slm.ifun) +
                            scale(slm.nfun) +
-                           scale(slm.brte) +
-                           scale(slm.chju) +
                            scale(CHJU) + 
                            scale(BRTE) +
-                           scale(N_ug.g.instant_2021Fall) +
                            scale(slmr.inv) +
                            scale(slmr.nat) +
                            scale(Heatload) +
@@ -92,13 +79,10 @@ inv_resilience24_modr_fr <- brm(LRR.resilience24 ~
                                   scale(pre_natrichness) +
                                   scale(pre_invfuncrichness) +
                                   scale(pre_natfuncrichness) +
-                                  scale(slm.brte) +                        
-                                  scale(slm.chju) +
                                   scale(slm.ifun) +
                                   scale(slm.nfun) +
                                   scale(CHJU) +
                                   scale(BRTE) +
-                                  scale(N_ug.g.instant_2022Spring) +
                                   scale(LRR.resistance) +
                                   scale(slmr.inv) +
                                   scale(slmr.nat) +
@@ -121,9 +105,6 @@ inv_recovermodr_fr <- brm(LRR.recovery ~
                             scale(slm.nfun) +    
                             scale(CHJU) +
                             scale(BRTE) +
-                            scale(slm.brte) +
-                            scale(slm.chju) +
-                            scale(N_ug.g.instant_2022Spring) +
                             scale(slmr.inv) +
                             scale(slmr.nat) +
                             scale(Heatload) +
@@ -142,12 +123,10 @@ nat_resistmodr_fr <- brm(LRR.resistance ~
                            scale(pre_natrichness) +
                            scale(pre_invfuncrichness) +
                            scale(pre_natfuncrichness) +
-                           scale(slm.brte) +                        scale(slm.chju) +
                            scale(slm.ifun) +
                            scale(slm.nfun) +
                            scale(CHJU) + 
                            scale(BRTE) +
-                           scale(N_ug.g.instant_2021Fall) +
                            scale(slmr.inv) +
                            scale(slmr.nat) +
                            scale(Heatload) +
@@ -166,11 +145,8 @@ nat_resilience24_modr_fr <- brm(LRR.resilience24 ~
                                   scale(pre_natfuncrichness) +
                                   scale(slm.ifun) +
                                   scale(slm.nfun) +
-                                  scale(slm.brte) +                        
-                                  scale(slm.chju) +
                                   scale(CHJU) +
                                   scale(BRTE) +
-                                  scale(N_ug.g.instant_2022Spring) +
                                   scale(LRR.resistance) +
                                   scale(slmr.inv) +
                                   scale(slmr.nat) +
@@ -190,11 +166,8 @@ nat_recovermodr_fr <- brm(LRR.recovery ~
                             scale(pre_natfuncrichness) +
                             scale(slm.ifun) +
                             scale(slm.nfun) +
-                            scale(slm.brte) +                        
-                            scale(slm.chju) +
                             scale(CHJU) +
                             scale(BRTE) +
-                            scale(N_ug.g.instant_2022Spring) +
                             scale(slmr.inv) +
                             scale(slmr.nat) +
                             scale(Heatload) +
@@ -214,11 +187,8 @@ resist_modr_fr <- brm(LRR.resistance ~
                         scale(pre_natfuncrichness) +
                         scale(slm.ifun) +
                         scale(slm.nfun) +
-                        scale(slm.brte) +                        
-                        scale(slm.chju) +
                         scale(BRTE) +
                         scale(CHJU) +
-                        scale(N_ug.g.instant_2021Fall) +
                         scale(Heatload) +
                         scale(slmr.nat) +
                         scale(slmr.inv) +
@@ -237,11 +207,8 @@ resil_modr_fr <- brm(LRR.resilience ~
                        scale(pre_natfuncrichness) +
                        scale(slm.ifun) +
                        scale(slm.nfun) +
-                       scale(slm.brte) +                        
-                       scale(slm.chju) +
                        scale(BRTE) +
                        scale(CHJU) +
-                       scale(N_ug.g.instant_2022Spring) +
                        scale(LRR.resistance) +
                        scale(Heatload) +
                        scale(slmr.nat) +
@@ -261,11 +228,8 @@ recov_modr_fr <- brm(LRR.recovery ~
                        scale(pre_natfuncrichness) +
                        scale(slm.ifun) +
                        scale(slm.nfun) +
-                       scale(slm.brte) +                        
-                       scale(slm.chju) +
                        scale(CHJU) +
                        scale(BRTE) +
-                       scale(N_ug.g.instant_2022Spring) +
                        scale(Heatload) +
                        scale(slmr.nat) +
                        scale(slmr.inv) +
