@@ -5,7 +5,7 @@
 ## Purpose: This script generates Figure 3B, showing marginal effects of diversity, dominant species, and soil resources on RRR metrics.
 
 ## Author: K. Dodson 
-## Date: Updated 8/7/2026
+## Date: Updated 12/2026
 
 
 library(tidyverse)
@@ -20,18 +20,20 @@ library(modelr)
 library(tidybayes)
 library(cowplot)
 
-#data
-# source(here("2.0.Models.RRR.R"))
 
 ## Each of the panels below illustrates the marginal effect of a variable of interest on a particular RRR metric, using the predictions function from marginaleffects. This function calculates the effect of variation in the variable of interest on the response, while holding other variables at their means.
 
+## Need to run 3.1.Figure3A.R first
 
 ## Pre-treatment Invasive Richness ~ Recovery #####
+invrich_quantile <- quantile(RRR_df$pre_invrichness, probs = c(0.025, 0.975), na.rm = TRUE)
+
 #Invasive Cover Model 
 if_recov_invrich_df <- datagrid(model = inv_recovermodr,
-                                pre_invrichness = seq_range(invabsdf_soil$pre_invrichness, 100))
+                                pre_invrichness = seq_range(invrich_quantile, 100))
 if_recov_invrich_pred <- predictions(inv_recovermodr, 
                                      newdata = if_recov_invrich_df,
+                                     re_formula = NA,
                                      conf_level = 0.5)
 if_recov_invrich_pred <- if_recov_invrich_pred %>%
   select(estimate:conf.high, 
@@ -40,9 +42,10 @@ if_recov_invrich_pred <- if_recov_invrich_pred %>%
 
 #Native Cover Model
 nf_recov_invrich_df <- datagrid(model = nat_recovermodr,
-                                pre_invrichness = seq_range(natabsdf_soil$pre_invrichness, 100))
+                                pre_invrichness = seq_range(invrich_quantile, 100))
 nf_recov_invrich_pred <- predictions(nat_recovermodr, 
                                      newdata = nf_recov_invrich_df,
+                                     re_formula = NA,
                                      conf_level = 0.5)
 nf_recov_invrich_pred <- nf_recov_invrich_pred %>%
   select(estimate:conf.high, 
@@ -51,9 +54,10 @@ nf_recov_invrich_pred <- nf_recov_invrich_pred %>%
 
 #Compositional Model 
 cc_recov_invrich_df <- datagrid(model = recov_modr,
-                                pre_invrichness = seq_range(RRR_df$pre_invrichness, 100))
+                                pre_invrichness = seq_range(invrich_quantile, 100))
 cc_recov_invrich_pred <- predictions(recov_modr, 
                                      newdata = cc_recov_invrich_df,
+                                     re_formula = NA,
                                      conf_level = 0.5)
 cc_recov_invrich_pred <- cc_recov_invrich_pred %>%
   select(estimate:conf.high, 
@@ -68,11 +72,13 @@ recov_invrich_preds <- rbind(if_recov_invrich_pred, nf_recov_invrich_pred, cc_re
 
 
 ## Pre-treatment Native Richness ~ Recovery #####
+natrich_quantile <- quantile(RRR_df$pre_natrichness, probs = c(0.025, 0.975), na.rm = TRUE)
 #Invasive Cover Model
 if_resil_natrich_df <- datagrid(model = inv_recovermodr,
-                                pre_natrichness = seq_range(invabsdf_soil$pre_natrichness, 100))
+                                pre_natrichness = seq_range(natrich_quantile, 100))
 if_resil_natrich_pred <- predictions(inv_recovermodr,
                                      newdata = if_resil_natrich_df,
+                                     re_formula = NA,
                                      conf_level = 0.5)
 if_resil_natrich_pred <- if_resil_natrich_pred %>%
   select(estimate:conf.high,
@@ -81,9 +87,10 @@ if_resil_natrich_pred <- if_resil_natrich_pred %>%
 
 #Native Cover Model
 nf_resil_natrich_df <- datagrid(model = nat_recovermodr,
-                                pre_natrichness = seq_range(invabsdf_soil$pre_natrichness, 100))
+                                pre_natrichness = seq_range(natrich_quantile, 100))
 nf_resil_natrich_pred <- predictions(nat_recovermodr,
                                      newdata = nf_resil_natrich_df,
+                                     re_formula = NA,
                                      conf_level = 0.5)
 nf_resil_natrich_pred <- nf_resil_natrich_pred %>%
   select(estimate:conf.high,
@@ -92,9 +99,10 @@ nf_resil_natrich_pred <- nf_resil_natrich_pred %>%
 
 #Compositional Model
 cc_resil_natrich_df <- datagrid(model = recov_modr,
-                                pre_natrichness = seq_range(RRR_df$pre_natrichness, 100))
+                                pre_natrichness = seq_range(natrich_quantile, 100))
 cc_resil_natrich_pred <- predictions(recov_modr,
                                      newdata = cc_resil_natrich_df,
+                                     re_formula = NA,
                                      conf_level = 0.5)
 cc_resil_natrich_pred <- cc_resil_natrich_pred %>%
   select(estimate:conf.high,
@@ -105,11 +113,13 @@ cc_resil_natrich_pred <- cc_resil_natrich_pred %>%
 recov_natrich_preds <- rbind(if_resil_natrich_pred, nf_resil_natrich_pred, cc_resil_natrich_pred)
 
 ## B. tectorum ~ Recovery #####
+BRTE_quantile <- quantile(RRR_df$BRTE, probs = c(0.025, 0.975), na.rm = TRUE)
 #Invasive Cover Model
 if_recov_brte_df <- datagrid(model = inv_recovermodr,
-                             BRTE = seq_range(invabsdf_soil$BRTE, 100))
+                             BRTE = seq_range(BRTE_quantile, 100))
 if_recov_brte_pred <- predictions(inv_recovermodr, 
                                   newdata = if_recov_brte_df,
+                                  re_formula = NA,
                                   conf_level = 0.5)
 if_recov_brte_pred <- if_recov_brte_pred %>%
   select(estimate:conf.high, 
@@ -118,9 +128,10 @@ if_recov_brte_pred <- if_recov_brte_pred %>%
 
 #Native Cover Model
 nf_recov_brte_df <- datagrid(model = nat_recovermodr,
-                             BRTE = seq_range(natabsdf_soil$BRTE, 100))
+                             BRTE = seq_range(BRTE_quantile, 100))
 nf_recov_brte_pred <- predictions(nat_recovermodr, 
                                   newdata = nf_recov_brte_df,
+                                  re_formula = NA,
                                   conf_level = 0.5)
 nf_recov_brte_pred <- nf_recov_brte_pred %>%
   select(estimate:conf.high, 
@@ -129,9 +140,10 @@ nf_recov_brte_pred <- nf_recov_brte_pred %>%
 
 #Compositional Model
 cc_recov_brte_df <- datagrid(model = recov_modr,
-                             BRTE = seq_range(RRR_df$BRTE, 100))
+                             BRTE = seq_range(BRTE_quantile, 100))
 cc_recov_brte_pred <- predictions(recov_modr, 
                                   newdata = cc_recov_brte_df,
+                                  re_formula = NA,
                                   conf_level = 0.5)
 cc_recov_brte_pred <- cc_recov_brte_pred %>%
   select(estimate:conf.high, 
@@ -144,11 +156,15 @@ recov_brte_preds <- rbind(if_recov_brte_pred, nf_recov_brte_pred, cc_recov_brte_
 
 
 ## C. juncea ~ Recovery #####
+#generate 5th to 95th quantiles first
+CHJU_quantile <- quantile(RRR_df$CHJU, probs = c(0.025, 0.975), na.rm = TRUE)
+
 #Invasive Cover Model
 if_recov_chju_df <- datagrid(model = inv_recovermodr,
-                             CHJU = seq_range(invabsdf_soil$CHJU, 100))
+                             CHJU = seq_range(CHJU_quantile, 100))
 if_recov_chju_pred <- predictions(inv_recovermodr, 
                                   newdata = if_recov_chju_df,
+                                  re_formula = NA,
                                   conf_level = 0.5)
 if_recov_chju_pred <- if_recov_chju_pred %>%
   select(estimate:conf.high, 
@@ -157,9 +173,10 @@ if_recov_chju_pred <- if_recov_chju_pred %>%
 
 #Native Cover Model
 nf_recov_chju_df <- datagrid(model = nat_recovermodr,
-                             CHJU = seq_range(natabsdf_soil$CHJU, 100))
+                             CHJU = seq_range(CHJU_quantile, 100))
 nf_recov_chju_pred <- predictions(nat_recovermodr, 
                                   newdata = nf_recov_chju_df,
+                                  re_formula = NA,
                                   conf_level = 0.5)
 nf_recov_chju_pred <- nf_recov_chju_pred %>%
   select(estimate:conf.high, 
@@ -168,9 +185,10 @@ nf_recov_chju_pred <- nf_recov_chju_pred %>%
 
 #Compositional Model
 cc_recov_chju_df <- datagrid(model = recov_modr,
-                             CHJU = seq_range(RRR_df$CHJU, 100))
+                             CHJU = seq_range(CHJU_quantile, 100))
 cc_recov_chju_pred <- predictions(recov_modr, 
                                   newdata = cc_recov_chju_df,
+                                  re_formula = NA,
                                   conf_level = 0.5)
 cc_recov_chju_pred <- cc_recov_chju_pred %>%
   select(estimate:conf.high, 
@@ -182,11 +200,14 @@ recov_chju_preds <- rbind(if_recov_chju_pred, nf_recov_chju_pred, cc_recov_chju_
 
 
 ## POST-PAN ~ Recovery #####
+#generate 5th to 95th quantiles first
+PAN_quantile <- quantile(RRR_df$N_ug.g.instant_2022Spring, probs = c(0.025, 0.975), na.rm = TRUE)
 #INVFUN ~ recovery
-if_recov_postN_df <- datagrid(model = inv_recovermodr,
-                              N_ug.g.instant_2022Spring = seq_range(invabsdf_soil$N_ug.g.instant_2022Spring, 100))
-if_recov_postN_pred <- predictions(inv_recovermodr, 
+if_recov_postN_df <- datagrid(model = inv_recovermodr_B,
+                              N_ug.g.instant_2022Spring = seq_range(PAN_quantile, 100))
+if_recov_postN_pred <- predictions(inv_recovermodr_B, 
                                    newdata = if_recov_postN_df,
+                                   re_formula = NA,
                                    conf_level = 0.5)
 if_recov_postN_pred <- if_recov_postN_pred %>%
   select(estimate:conf.high, 
@@ -194,10 +215,11 @@ if_recov_postN_pred <- if_recov_postN_pred %>%
   mutate(mod = "Invasive Cover")
 
 #NATFUN ~ recovery 
-nf_recov_postN_df <- datagrid(model = nat_recovermodr,
-                              N_ug.g.instant_2022Spring = seq_range(natabsdf_soil$N_ug.g.instant_2022Spring, 100))
-nf_recov_postN_pred <- predictions(nat_recovermodr, 
+nf_recov_postN_df <- datagrid(model = nat_recovermodr_B,
+                              N_ug.g.instant_2022Spring = seq_range(PAN_quantile, 100))
+nf_recov_postN_pred <- predictions(nat_recovermodr_B, 
                                    newdata = nf_recov_postN_df,
+                                   re_formula = NA,
                                    conf_level = 0.5)
 nf_recov_postN_pred <- nf_recov_postN_pred %>%
   select(estimate:conf.high, 
@@ -206,10 +228,11 @@ nf_recov_postN_pred <- nf_recov_postN_pred %>%
 
 
 #COMCOM ~ recovery 
-cc_recov_postN_df <- datagrid(model = recov_modr,
-                              N_ug.g.instant_2022Spring = seq_range(RRR_df$N_ug.g.instant_2022Spring, 100))
-cc_recov_postN_pred <- predictions(recov_modr, 
+cc_recov_postN_df <- datagrid(model = recov_modr_B,
+                              N_ug.g.instant_2022Spring = seq_range(PAN_quantile, 100))
+cc_recov_postN_pred <- predictions(recov_modr_B,
                                    newdata = cc_recov_postN_df,
+                                   re_formula = NA,
                                    conf_level = 0.5)
 cc_recov_postN_pred <- cc_recov_postN_pred %>%
   select(estimate:conf.high, 
@@ -234,20 +257,25 @@ metheme <- theme(aspect.ratio = 1/1,
 
 # Pre-treatment Invasive Richness ~ Recovery
 me_5b <- ggplot(recov_invrich_preds, aes( x = pre_invrichness,
-                                          fill = mod, color = mod)) +
+                                          fill = mod, color = mod,
+                                          linetype=mod)) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
-              alpha=0.15, colour = NA) + 
+              alpha=0.1, colour = NA) + 
   geom_line(aes(y=estimate), linewidth=1) +
   scale_color_manual(breaks = c("Invasive Cover", 
                                 "Native Cover",
                                 "Composition"),
                      name=c("Response variable"),
-                     values=c("#EE6677", "#228833","#4477AA")) +
+                     values=c("#EE6677", "#228831","#4477AA")) +
   scale_fill_manual(breaks = c("Invasive Cover", 
                                "Native Cover",
                                "Composition"),
                     name=c("Response variable"),
-                    values=c("#EE6677", "#228833","#4477AA")) +
+                    values=c("#EE6677", "#228831","#4477AA")) +
+  scale_linetype_manual(breaks = c("Invasive Cover", 
+                                   "Native Cover",
+                                   "Composition"),
+                        values=c("solid", "31", "31")) +
   geom_hline(yintercept=0, linetype="dashed") +
   xlab("Pre-treatment<br>Invasive  Richness") +
   ylab("Recovery") +
@@ -255,20 +283,26 @@ me_5b <- ggplot(recov_invrich_preds, aes( x = pre_invrichness,
 
 # Pre-treatment Native Richness ~ Recovery
 me_5c <- ggplot(recov_natrich_preds, aes( x = pre_natrichness,
-                                          fill = mod, color = mod)) +
+                                          fill = mod, color = mod,
+                                          linetype=mod)) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
-              alpha=0.15, colour = NA) + 
+              alpha=0.1, colour = NA) + 
   geom_line(aes(y=estimate), linewidth=1) +
   scale_color_manual(breaks = c("Invasive Cover", 
                                 "Native Cover",
                                 "Composition"),
                      name=c("Response variable"),
-                     values=c("#EE6677", "#228833","#4477AA")) +
+                     values=c("#EE6677", "#228831","#4477AA")) +
+  
+  scale_linetype_manual(breaks = c("Invasive Cover", 
+                                   "Native Cover",
+                                   "Composition"),
+                        values=c("31", "31", "solid")) +
   scale_fill_manual(breaks = c("Invasive Cover", 
                                "Native Cover",
                                "Composition"),
                     name=c("Response variable"),
-                    values=c("#EE6677", "#228833","#4477AA")) +
+                    values=c("#EE6677", "#228831","#4477AA")) +
   geom_hline(yintercept=0, linetype="dashed") +
   xlab("Pre-treatment<br>Native  Richness") +
   ylab("Recovery") + 
@@ -277,20 +311,26 @@ me_5c <- ggplot(recov_natrich_preds, aes( x = pre_natrichness,
 
 # B. tectorum ~ Recovery
 me_5d <- ggplot(recov_brte_preds, aes( x = BRTE,
-                                       fill = mod, color = mod)) +
+                                       fill = mod, color = mod,
+                                       linetype=mod)) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
-              alpha=0.15, colour = NA) + 
+              alpha=0.1, colour = NA) + 
   geom_line(aes(y=estimate), linewidth=1) +
   scale_color_manual(breaks = c("Invasive Cover", 
                                 "Native Cover",
                                 "Composition"),
                      name=c("Response variable"),
-                     values=c("#EE6677", "#228833","#4477AA")) +
+                     values=c("#EE6677", "#228831","#4477AA")) +
+  
+  scale_linetype_manual(breaks = c("Invasive Cover", 
+                                   "Native Cover",
+                                   "Composition"),
+                        values=c("31", "31", "solid")) +
   scale_fill_manual(breaks = c("Invasive Cover", 
                                "Native Cover",
                                "Composition"),
                     name=c("Response variable"),
-                    values=c("#EE6677", "#228833","#4477AA")) +
+                    values=c("#EE6677", "#228831","#4477AA")) +
   geom_hline(yintercept=0, linetype="dashed") +
   xlab("Pre-treatment<br>*B. tectorum*  Cover (%)") +
   ylab("Recovery") +
@@ -300,20 +340,26 @@ me_5d <- ggplot(recov_brte_preds, aes( x = BRTE,
 
 # C. juncea ~ Recovery
 me_5f <- ggplot(recov_chju_preds, aes( x = CHJU,
-                                       fill = mod, color = mod)) +
+                                       fill = mod, color = mod,
+                                       linetype=mod)) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
-              alpha=0.15, colour = NA) + 
+              alpha=0.1, colour = NA) + 
   geom_line(aes(y=estimate), linewidth=1) +
   scale_color_manual(breaks = c("Invasive Cover", 
                                 "Native Cover",
                                 "Composition"),
                      name=c("Response variable"),
-                     values=c("#EE6677", "#228833","#4477AA")) +
+                     values=c("#EE6677", "#228831","#4477AA")) +
+  
+  scale_linetype_manual(breaks = c("Invasive Cover", 
+                                   "Native Cover",
+                                   "Composition"),
+                        values=c("solid", "31", "solid")) +
   scale_fill_manual(breaks = c("Invasive Cover", 
                                "Native Cover",
                                "Composition"),
                     name=c("Response variable"),
-                    values=c("#EE6677", "#228833","#4477AA")) +
+                    values=c("#EE6677", "#228831","#4477AA")) +
   geom_hline(yintercept=0, linetype="dashed") +
   xlab("Pre-treatment<br>*C. juncea*  Cover (%)") +
   ylab("Recovery") +
@@ -323,20 +369,25 @@ me_5f <- ggplot(recov_chju_preds, aes( x = CHJU,
 
 # Post-Treatment PAN ~ Recovery
 me_5h <- ggplot(recov_postN_preds, aes( x = N_ug.g.instant_2022Spring,
-                                        fill = mod, color = mod)) +
+                                        fill = mod, color = mod,
+                                        linetype=mod)) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
-              alpha=0.15, colour = NA) + 
+              alpha=0.1, colour = NA) + 
   geom_line(aes(y=estimate), linewidth=1) +
   scale_color_manual(breaks = c("Invasive Cover", 
                                 "Native Cover",
                                 "Composition"),
                      name=c("Response variable"),
-                     values=c("#EE6677", "#228833","#4477AA")) +
+                     values=c("#EE6677", "#228831","#4477AA")) +
   scale_fill_manual(breaks = c("Invasive Cover", 
                                "Native Cover",
                                "Composition"),
                     name=c("Response variable"),
-                    values=c("#EE6677", "#228833","#4477AA")) +
+                    values=c("#EE6677", "#228831","#4477AA")) +
+  scale_linetype_manual(breaks = c("Invasive Cover", 
+                                   "Native Cover",
+                                   "Composition"),
+                        values=c("solid", "31", "solid")) +
   geom_hline(yintercept=0, linetype="dashed") +
   xlab("Post-treatment<br>Plant-available N (PAN)") +
   ylab("Recovery") +
@@ -363,5 +414,5 @@ figure3A_B <- plot_grid(figure3A, figure3B, nrow=2, labels=c("a", ""),
 
 figure3A_B
 
-ggsave(figure3A_B, file = "figures/Figure3AB_coefficients_margeffects_combined.png",
+ggsave(figure3A_B, file = "figures/figure3AB_coefficients_margeffects_combined.png",
        width = 8, height = 10, dpi = 450)

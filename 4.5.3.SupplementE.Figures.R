@@ -2,10 +2,10 @@
 
 ## 4.5.2 Supplement E Mediated effects figures:
 
-## Purpose:  This script generates the coefficient plots for parsing species vs functional richness effects on RRR metrics, and supplementary figure 13.
+## Purpose:  This script generates the coefficient plots for parsing species vs functional richness effects on RRR metrics, and supplementary figure 14.
 
 ## Author: K. Dodson + A. Simler-W
-## Date: Updated 8/7/26
+## Date: Updated 12/26
 
 ## Mediated effects plots -- illustrate total (X->Y), indirect (M->Y), and direct effects (X->Y, conditional on M) ####
 
@@ -16,6 +16,7 @@ library(tidyr)
 library(tidybayes)
 library(marginaleffects)
 library(ggplot2)
+library(ggtext)
 
 ## Plotting mediated effects: #####
 # apath - The apaths are on a different link function scale than the main model, unfortunately.
@@ -147,7 +148,7 @@ sig_flags <- effects %>% group_by(Model, Variable, Effect, Response) %>%
 
 ## 7. Plot ####
 
-supfig13 <- effects %>%
+supfig14 <- effects %>%
   left_join( sig_flags, by = c("Model", "Variable", "Effect", "Response")) %>%
   ggplot(aes( y = Variable, x = value, color = Effect, alpha = excludes_zero)) +
   geom_vline(
@@ -169,7 +170,7 @@ supfig13 <- effects %>%
     legend.title = element_blank(),
     axis.title.x = element_text(size = 14),
     axis.title.y = element_blank(),
-    axis.text.y = element_text(size = 14),
+    axis.text.y = element_markdown(size = 14),
     axis.text.x = element_text(size = 12),
     legend.text = element_text(size = 14),
     strip.text = element_text(size = 12),
@@ -177,9 +178,9 @@ supfig13 <- effects %>%
   ) +
   guides(alpha = "none")
 
-supfig13
+supfig14
 
-ggsave(plot = supfig13,
-       file = "figures/supfig13.png",
+ggsave(plot = supfig14,
+       file = "figures/supfig14.png",
        width = 12, height = 7.5, unit = c("in"), dpi = 400)
 

@@ -18,7 +18,13 @@ library(brms)
 # source(here("1.2.RRR.Composition.R"))
 # source(here("2.1.Models.Correlation.R"))
 
-## MODELS: Resistance x Resilience
+#models
+ic_recov_model <- readRDS("data/outputs/ic_recov_model.RDS")
+in_recov_model <- readRDS("data/outputs/in_recov_model.RDS")
+recovdiff_mod <- readRDS("data/outputs/recovdiff_mod.RDS")
+recovdiff_mod_B <- readRDS("data/outputs/recovdiff_mod_b.RDS")
+
+## MODELS: Resistance x Resilience ####
 #invasive cover  
 i_resistxresil_model <- brm(ifunc_resilience ~ ifunc_resistance 
                             + (1 | Site), 
@@ -49,7 +55,7 @@ c_resistxresil_model <- brm(comp_resilience ~ comp_resistance
 c_resistxresil_coef <- as.data.frame(fixef(c_resistxresil_model))
 c_resistxresil_r2 <- as.data.frame(bayes_R2(c_resistxresil_model))
 
-## MODELS: Invasive vs Compositional vs Native Resistance and Resilience
+## MODELS: Invasive vs Compositional vs Native Resistance and Resilience #####
 ## Invasive vs Compositional
 #resistance 
 ic_resist_model <- brm(ifunc_resistance ~ comp_resistance 
@@ -91,3 +97,65 @@ in_resil_model <- brm(ifunc_resilience ~ nfunc_resilience
 
 in_resil_coef <- as.data.frame(fixef(in_resil_model))
 in_resil_r2 <- as.data.frame(bayes_R2(in_resil_model))
+
+## MODELS: Deviance Analysis - Invasive x Native  #####
+#create df with recovery residuals 
+in_recov_resids <- residuals(in_recov_model, summary = T)
+
+in_resids_df <- cor_df_yes %>% 
+  filter(!is.na(nfunc_recovery)) %>%
+  mutate(Site = as.factor(Site), Plot = as.factor(Plot)) %>%
+  cbind(as.data.frame(in_recov_resids)) %>%
+  left_join(natabsdf_soil, join_by(Site, Plot, Sprayed)) %>%
+  rename(residual = Estimate)
+
+in_resids_df <- in_resids_df %>% 
+  group_by(Site) %>%
+  mutate(slm.brte = mean(BRTE),
+         slm.chju = mean(CHJU),
+         slm.N.s22 = mean(N_ug.g.instant_2022Spring)) %>%
+  ungroup()
+
+#model for adjustment set A
+in_recovdiff_mod <-brm(residual ~
+                      scale(pre_invrichness) +
+                      scale(pre_natrichness) +
+                      scale(CHJU) +
+                      scale(BRTE) +
+                      scale(slm.brte) +
+                      scale(slm.chju) +
+                      scale(slmr.inv) +
+                      scale(slmr.nat) +
+                      scale(Heatload) +
+                      (1 | Site),
+                    data = in_resids_df,
+                    warmup = 1000, iter = 2000, chains = 4, seed = 123,
+                    control = list(adapt_delta = 0.999, 
+                                   max_treedepth = 12))
+
+#deviance model for adjustment set B
+in_recovdiff_mod_B <-brm(residual ~ 
+                        scale(pre_invrichness) +
+                        scale(pre_natrichness) +
+                        scale(CHJU) +
+                        scale(BRTE) +
+                        scale(N_ug.g.instant_2022Spring) +
+                        scale(N_ug.g.instant_2021Fall) +
+                        scale(Heatload) +
+                        scale(slm.N.s22) +
+                        (1 | Site), 
+                      data = in_resids_df,
+                      warmup = 1000, iter = 2000, chains = 4, seed = 123,
+                      control = list(adapt_delta = 0.999, 
+                                     max_treedepth = 12))
+
+## saave
+model_folder <- "data/outputs"
+resistxresilmodels <- ls(pattern = "_model$")
+for(nm in resistxresilmodels) {
+  saveRDS(get(nm), file = file.path(model_folder, paste0(nm, ".RDS"))
+  )
+}
+
+saveRDS(in_recovdiff_mod, file = "in_recovdiff_mod.RDS")
+saveRDS(in_recovdiff_mod_B, file = "in_recovdiff_mod_B.RDS")

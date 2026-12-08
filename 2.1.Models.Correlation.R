@@ -2,10 +2,10 @@
 
 ## 2.1 Models for correlation between RRR metrics
 
-## Purpose: This script fits Bayesian glmms for the deviance analysis, evaluating how diversity, dominant species, and plant-available nitrogen relate to the correlation structure/residuals between RRR metrics.
+## Purpose: This script fits Bayesian glmms for the deviance analysis, evaluating how diversity and dominant species(using adjustment set A), and plant-available nitrogen (using adjustment set B) relate to the correlation structure/residuals between RRR metrics.
 
 ## Author: K. Dodson 
-## Date: Updated 12/1/2025
+## Date: Updated 12/5/2026
 
 
 library(tidyverse)
@@ -63,6 +63,8 @@ ic_recov_model <- brm(ifunc_recovery ~ comp_recovery
 ic_recov_coef <- as.data.frame(fixef(ic_recov_model))
 ic_recov_r2 <- as.data.frame(bayes_R2(ic_recov_model))
 
+
+
 ## Invasive x Native ##
 #recovery
 in_recov_model <- brm(ifunc_recovery ~ nfunc_recovery 
@@ -73,6 +75,7 @@ in_recov_model <- brm(ifunc_recovery ~ nfunc_recovery
 
 in_recov_coef <- as.data.frame(fixef(in_recov_model))
 in_recov_r2 <- as.data.frame(bayes_R2(in_recov_model))
+
 
 #calculate residuals
 in_recov_resids <- residuals(in_recov_model)
@@ -97,25 +100,46 @@ ic_resids_df <- cor_df_yes %>%
 ic_resids_df <- ic_resids_df %>% 
   group_by(Site) %>%
   mutate(slm.brte = mean(BRTE),
-         slm.chju = mean(CHJU)) %>%
+         slm.chju = mean(CHJU),
+         slm.N.s22 = mean(N_ug.g.instant_2022Spring)) %>%
   ungroup()
 
-#model 
-recovdiff_mod <-brm(residual ~ 
+#model for adjustment set A
+recovdiff_mod <-brm(residual ~
                       scale(pre_invrichness) +
                       scale(pre_natrichness) +
                       scale(CHJU) +
                       scale(BRTE) +
-                      scale(N_ug.g.instant_2022Spring) +
-                      scale(slmr.inv) +
-                      scale(slmr.nat) +
                       scale(slm.brte) +
                       scale(slm.chju) +
+                      scale(slmr.inv) +
+                      scale(slmr.nat) +
                       scale(Heatload) +
-                      scale(slm.N.22sp) +
-                      (1 | Site), 
+                      (1 | Site),
                     data = ic_resids_df,
                     warmup = 1000, iter = 2000, chains = 4, seed = 123,
                     control = list(adapt_delta = 0.999, 
                                    max_treedepth = 12))
+
+#deviance model for adjustment set B
+recovdiff_mod_B <-brm(residual ~ 
+                        scale(pre_invrichness) +
+                        scale(pre_natrichness) +
+                        scale(CHJU) +
+                        scale(BRTE) +
+                        scale(N_ug.g.instant_2022Spring) +
+                        scale(N_ug.g.instant_2021Fall) +
+                        scale(Heatload) +
+                        scale(slm.N.s22) +
+                        (1 | Site), 
+                    data = ic_resids_df,
+                    warmup = 1000, iter = 2000, chains = 4, seed = 123,
+                    control = list(adapt_delta = 0.999, 
+                                   max_treedepth = 12))
+
+
+saveRDS(ic_recov_model, "data/outputs/ic_recov_model.RDS")
+saveRDS(in_recov_model, "data/outputs/in_recov_model.RDS")
+saveRDS(recovdiff_mod, "data/outputs/recovdiff_mod.RDS")
+saveRDS(recovdiff_mod_B, "data/outputs/recovdiff_mod_b.RDS")
 
