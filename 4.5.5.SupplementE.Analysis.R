@@ -22,7 +22,6 @@ library(modelr)
 # source(here("1.0.Data.Set-up.R"))
 # source(here("1.1.RRR.Cover.R"))
 # source(here("1.2.RRR.Composition.R"))
-# source(here("4.5.4.SupplementF.Data.R"))
 
 
 ### make the turnover data into wideformat to separate losses and gains into their own columns:
@@ -58,6 +57,25 @@ lossesmod_inv <- brm(loss_invasive|trials(pre_invrichness) ~
 mcmc_plot(lossesmod_inv)
 
 
+lossesmod_inv_adjB <- brm(loss_invasive|trials(pre_invrichness) ~
+                       scale(pre_invrichness) +
+                       scale(pre_natrichness) +
+                       scale(CHJU) +
+                       scale(BRTE) +
+                       scale(N_ug.g.instant_2022Spring) +
+                       scale(N_ug.g.instant_2021Fall) +
+                       scale(Heatload) +
+                       scale(slm.N.s22) +
+                       (1 | Site), 
+                     family="binomial",
+                     data = subset(turnover_df_wide,
+                                   Sprayed=="Yes" & pre_invrichness>0),
+                     warmup = 1000, iter = 2000, chains = 4, seed = 123,
+                     control = list(adapt_delta = 0.999, max_treedepth = 12))
+
+mcmc_plot(lossesmod_inv_adjB)
+
+
 
 ## MODEL:
 ## Do invasive richness and native richness change the probability that a single NATIVE species is "lost" from the community?
@@ -81,9 +99,55 @@ lossesmod_native <- brm(loss_notinvasive|trials(pre_natrichness) ~
 mcmc_plot(lossesmod_native)
 
 
+lossesmod_native_adjB <- brm(loss_notinvasive|trials(pre_natrichness) ~
+                               scale(pre_invrichness) +
+                               scale(pre_natrichness) +
+                               scale(CHJU) +
+                               scale(BRTE) +
+                               scale(N_ug.g.instant_2022Spring) +
+                               scale(N_ug.g.instant_2021Fall) +
+                               scale(Heatload) +
+                               scale(slm.N.s22) +
+                          (1 | Site), 
+                        family="binomial",
+                        data = subset(turnover_df_wide,
+                                      Sprayed=="Yes" & pre_natrichness>0),
+                        warmup = 1000, iter = 2000, chains = 4, seed = 123,
+                        control = list(adapt_delta = 0.999, max_treedepth = 12))
 
+mcmc_plot(lossesmod_native_adjB)
 
 ## PLOT IT ######
+my_labels <- c("Intercept", "Pre-treatment\ninvasive richness", 
+               "Pre-treatment\nnative richness", 
+               "Pre-treatment\nC.juncea cover",
+               "Pre-treatment\nB.tectorum cover",
+               "Pre-treatment PAN",
+               "Post-treatment PAN",
+               "Heat load",
+               "Site-mean post-treatment PAN",
+               "Std. deviation\nfor site-level varying intercept")
+
+
+
+turnover_plot_a <- mcmc_plot(lossesmod_inv_adjB) + 
+  xlab("Effect on probability of invasive species loss\nfollowing disturbance") + 
+  scale_y_discrete(labels = rev(my_labels), limits = rev)
+
+turnover_plot_a
+
+turnover_plot_b<- mcmc_plot(lossesmod_native_adjB) + 
+  xlab("Effect on probability of native species loss\nfollowing disturbance")+ 
+  scale_y_discrete(labels = rev(my_labels), limits = rev)
+
+turnover_plot_b
+
+
+coefplot <- plot_grid(turnover_plot_a, turnover_plot_b, labels=c("a", "b"))
+
+coefplot
+
+
 my_labels <- c("Intercept", "Pre-treatment\ninvasive richness", 
                "Pre-treatment\nnative richness", 
                "Pre-treatment\nC.juncea cover",
@@ -97,25 +161,26 @@ my_labels <- c("Intercept", "Pre-treatment\ninvasive richness",
 
 
 
-turnover_plot_a <- mcmc_plot(lossesmod_inv) + 
+turnover_plot_c <- mcmc_plot(lossesmod_inv) + 
   xlab("Effect on probability of invasive species loss\nfollowing disturbance") + 
   scale_y_discrete(labels = rev(my_labels), limits = rev)
 
-turnover_plot_a
+turnover_plot_c
 
-turnover_plot_b<- mcmc_plot(lossesmod_native) + 
+turnover_plot_d<- mcmc_plot(lossesmod_native) + 
   xlab("Effect on probability of native species loss\nfollowing disturbance")+ 
   scale_y_discrete(labels = rev(my_labels), limits = rev)
 
-turnover_plot_b
+turnover_plot_d
 
 
-coefplot <- plot_grid(turnover_plot_a, turnover_plot_b, labels=c("a", "b"))
+coefplot2 <- plot_grid(turnover_plot_c, turnover_plot_d,
+                       turnover_plot_a, turnover_plot_b, labels=c("a", "b", "c", "d"))
 
-coefplot
+coefplot2
 
- ggsave(plot = coefplot,
+ ggsave(plot = coefplot2,
         file = "figures/supfig15.png",
-        width = 10, height = 5, unit = c("in"), dpi = 400)
+        width = 10, height = 10, unit = c("in"), dpi = 400)
 
 
